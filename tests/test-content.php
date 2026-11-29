@@ -289,10 +289,10 @@ class Pirkoo_Content_Test extends Pirkoo_Test_Case {
 				'type'   => 'image',
 			)
 		);
-		$slots = $this->send( array( 'action' => 'list' ) )->get_data()['slots'];
-		$this->assertSame( array( 'a', 'b' ), wp_list_pluck( $slots, 'name' ) );
-		$this->assertNull( $slots[1]['attachment'] );
-		$this->assertSame( pirkoo_slot_max_bytes(), $this->send( array( 'action' => 'list' ) )->get_data()['max_bytes'] );
+		$data = $this->send( array( 'action' => 'list' ) )->get_data();
+		$this->assertSame( array( 'a', 'b' ), wp_list_pluck( $data['slots'], 'name' ) );
+		$this->assertNull( $data['slots'][1]['attachment'] );
+		$this->assertSame( pirkoo_slot_max_bytes(), $data['max_bytes'] );
 	}
 
 	public function test_relay_mode_runs_the_same_route() {
