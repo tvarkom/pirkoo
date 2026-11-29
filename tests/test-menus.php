@@ -20,6 +20,13 @@ class Pirkoo_Menus_Test extends Pirkoo_Test_Case {
 	private $menu;
 
 	/**
+	 * Lists sent.
+	 *
+	 * @var int
+	 */
+	private $lists = 0;
+
+	/**
 	 * A published page.
 	 *
 	 * @var int
@@ -78,7 +85,14 @@ class Pirkoo_Menus_Test extends Pirkoo_Test_Case {
 	 * @return array<string, mixed>
 	 */
 	private function listed() {
-		$data = $this->send( array( 'action' => 'list' ) )->get_data();
+		// Each list differs (n), as two identical signed requests in a second are a replay.
+		++$this->lists;
+		$data = $this->send(
+			array(
+				'action' => 'list',
+				'n'      => $this->lists,
+			)
+		)->get_data();
 		foreach ( $data['menus'] as $menu ) {
 			if ( $menu['id'] === $this->menu ) {
 				return $menu;
