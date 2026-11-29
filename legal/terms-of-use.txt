@@ -3,7 +3,7 @@ Pirkoo
 
 The terms for using Pirkoo (Multi-Store WooCommerce Manager): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
 
-Last updated: 24 November 2026 (version 0.4.6)
+Last updated: 29 November 2026 (version 0.4.7)
 
 Who we are
 ----------
@@ -59,7 +59,7 @@ If your company uses its own domain:
 Price and access
 ----------------
 
-* The first company a person creates is free for 1 store, with no time limit, for its Owner alone. Free includes the health score, its checks and a daily scan (Scan now once a day), uptime checks every 15 minutes without email alerts, a weekly performance test, a monthly broken-link check, vulnerabilities and PHP errors, the updates waiting (not run from the app), and the revenue, orders and products of the last 30 days; for it, Pirkoo copies only the store's orders of the last 30 days and no customers' records. Further companies the same person creates can't hold stores until they have a plan.
+* Pirkoo is a paid service for businesses. A person's first company can start its plan with a free trial of 14 days, with no card needed. During the trial the company can use everything the chosen plan includes, up to that plan's store limit. Each person gets one trial. A company without a plan or a trial can't hold stores.
 
 * For more stores and for everything Pirkoo does, a company buys a paid plan, per company, paid monthly or yearly. The plans, their store limits, what each includes and their prices (VAT included where it applies) are shown on the Billing page in the app; for more stores than the largest plan allows, write to contact@pirkoo.com for a custom plan. A company's Owners buy and manage its plan on the Billing page; the payment page shows the total, VAT included, before you pay.
 
@@ -67,11 +67,13 @@ Price and access
 
 * We, MB TVARKOM SOFTWARE, provide Pirkoo and its plans. Payments go through Stripe Managed Payments: Link, a Stripe company, acts as the merchant of record. It takes the payment, charges and pays the VAT, issues the receipts and invoices, appears on your card statement and handles refunds and disputes, under its own terms shown on the payment page. We never see your card or bank details.
 
-* A plan starts when the payment is confirmed and renews every month or every year, as chosen, until it's cancelled. Owners can cancel, change plan, update the payment method and download invoices from the Billing page. A cancellation takes effect at the end of the period already paid (month or year), with no refund for the rest of it, unless the money-back guarantee below, the law or Link's terms give you one. A change to a larger plan, or from monthly to yearly, starts at once and the difference for the rest of the period is charged; a change to a smaller plan, or from yearly to monthly, applies the same way, with the difference credited to the next payments.
+* A plan starts when its free trial starts, or when the payment is confirmed, and renews every month or every year, as chosen, until it's cancelled. To keep the plan after the trial, an Owner adds a card on the Billing page before the trial ends; the first payment is taken when the trial ends. Owners can cancel, change plan, update the payment method and download invoices from the Billing page. A cancellation takes effect at the end of the trial or of the period already paid (month or year), with no refund for the rest of it, unless the law or Link's terms give you one. A change to a larger plan, or from monthly to yearly, starts at once and the difference for the rest of the period is charged; a change to a smaller plan, or from yearly to monthly, applies the same way, with the difference credited to the next payments.
 
-* Money-back guarantee: if Pirkoo isn't right for you, write to support@pirkoo.com within 60 days of the first payment of the first company you paid a plan for, and we'll refund that first payment in full, monthly or yearly. It applies once per person, and the plan ends when it's refunded. The refund is made through Stripe to the card that paid.
+* A company whose plan started before 29 November 2026 keeps the money-back guarantee of version 0.4.6 of these terms.
 
-* If a payment fails, it's tried again for a few days and the plan stays active meanwhile. When a plan ends (cancelled or unpaid), the company goes back to the free limit: 1 store for a person's first company, with Free's features and data (orders older than 30 days and the customers' records are deleted from Pirkoo's copy at the next daily copy), none for other companies. Other people in a company back on Free can't open it until it has a plan for them again.
+* If a payment fails, it's tried again for a few days and the plan stays active meanwhile. When a plan ends (cancelled or unpaid), the company can't hold stores until it buys a plan again. It's paused as below, and only its Owner can open it.
+
+* If a trial ends without a card, or is cancelled before its first payment, or its first payment fails, the company is paused. If no plan is bought within 30 days of the pause, its stores and their data are deleted. The company, its people and its billing details stay, so it can buy a plan and connect stores again. Its Owners get an email at least 7 days before.
 
 * A company that holds more stores than its plan allows is paused: its pages and history stay available, but for its stores no scans run, the daily copies and the uptime, performance and broken-link checks stop, updates can't be started from the app, and no stores can be added, until it removes stores or buys a larger plan. Nothing is deleted because of it; the retention periods in the Privacy Policy keep running.
 
@@ -112,7 +114,7 @@ Your data when access is paused or a company ends
 
 How we handle personal data is described in our Privacy Policy (https://pirkoo.com/privacy/). In short:
 
-* A paused company keeps its pages and history; nothing is deleted for that reason. The usual retention periods keep running (for example, orders leave our copy 12 months after they were placed, and scan results 12 months after each scan).
+* A paused company keeps its pages and history; nothing is deleted for that reason, except a trial paused without a card or cancelled before its first payment, whose stores are deleted 30 days after the pause. The usual retention periods keep running (for example, orders leave our copy 12 months after they were placed, and scan results 12 months after each scan).
 
 * Removing a store deletes its data from the company; deleting the company deletes all of them. What was deleted can remain in our provider's database snapshots for up to 5 days.
 
