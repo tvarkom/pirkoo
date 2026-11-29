@@ -370,6 +370,7 @@ function pirkoo_register_routes() {
 		'/update'      => 'pirkoo_rest_update',
 		'/install'     => 'pirkoo_rest_install',
 		'/white-label' => 'pirkoo_rest_white_label',
+		'/content'     => 'pirkoo_rest_content',
 	) as $route => $callback ) {
 		register_rest_route(
 			'pirkoo/v1',

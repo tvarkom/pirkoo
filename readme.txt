@@ -118,6 +118,8 @@ Once connected, app.pirkoo.com sends requests signed with a secret shared only w
 
 **White label** (from 0.7): app.pirkoo.com also sends the name, description, author, author address and logo address your company set for the plugin, or that it should be hidden, and the plugin shows itself that way on the Plugins screen and Dashboard → Updates. From 0.8, when your company uses the app on its own domain, it also sends that domain's address, and the plugin's Open link on the Plugins screen points there. Nothing is sent back. Disconnecting removes it.
 
+**Content slots** (from 0.11): when the agency sets up content editing in Pirkoo, the plugin can change the content slots (the `[pirkoo_slot]` shortcode and the Elementor Pro "Pirkoo slot" tag) the agency chose, and adds uploaded images to the media library. It changes nothing else on the site, and never deletes an image. app.pirkoo.com sends the slot's new text, or the image with its alt text; the plugin answers the slots' names, texts and images' addresses. Uninstalling removes the slots but keeps the images in the media library.
+
 In relay mode (only for a store whose firewall blocks Pirkoo, and only if an administrator accepts it), the plugin fetches the same requests from app.pirkoo.com and sends back the same answers, every 5 minutes.
 
 Without the plugin, app.pirkoo.com checks your home page every 5 minutes, reads up to 200 of your public pages once a week for broken links, and once a day sends only your home page's address to Google PageSpeed Insights (terms: https://developers.google.com/terms, privacy: https://policies.google.com/privacy). Vulnerabilities come from Wordfence Intelligence's public list (https://www.wordfence.com/threat-intel/); nothing about your store is sent to Wordfence.

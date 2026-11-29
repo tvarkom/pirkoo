@@ -1,7 +1,7 @@
 <?php
 /**
- * Removes the plugin's data from this store: its settings, key, lock, profiler leftovers and the
- * table of daily shop totals. Records on
+ * Removes the plugin's data from this store: its settings, key, lock, profiler leftovers, content
+ * slots and the table of daily shop totals. Records on
  * Pirkoo's side follow the retention periods in Pirkoo's Privacy Policy.
  *
  * @package Pirkoo
@@ -13,6 +13,9 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 delete_option( 'pirkoo' );
 delete_option( 'pirkoo_white_label' );
+// The content slots, but not the images Pirkoo added to the media library: the site may still show them.
+delete_option( 'pirkoo_slots' );
+delete_post_meta_by_key( '_pirkoo_slot' );
 delete_option( 'pirkoo_scan_lock' );
 delete_transient( 'pirkoo_relay_running' );
 wp_clear_scheduled_hook( 'pirkoo_relay_collect' );
