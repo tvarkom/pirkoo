@@ -47,6 +47,7 @@ App "Disconnect" ──▶ POST /wp-json/pirkoo/v1/disconnect (signed) ──▶
 | `pirkoo.php` | Plugin header, constants, includes and every hook |
 | `includes/settings.php` | The option `pirkoo`: secret, `connected_at`, the connection code in progress; the clean-up after an update from 0.2.x |
 | `includes/connect.php` | The Plugins screen links and their handlers, the REST routes (connect, collect, disconnect), signatures, the collection lock, the suggested privacy policy text |
+| `includes/content.php`, `class-pirkoo-elementor-slot-*.php` | Content slots (PIRKOO-47): the signed route `/content` (list, create, rename, delete, set), the `[pirkoo_slot]` shortcode, the Elementor Pro "Pirkoo slot" dynamic tags (loaded only with Elementor Pro; PHPStan knows Elementor's classes from `phpstan-elementor-stubs.php`), page cache purges. Images arrive base64 (at most 4 MB), are checked to be jpg/png/webp/gif and go into the media library marked `_pirkoo_slot`; only those can be put back by Undo, and none is ever deleted |
 | `includes/metrics.php` | The store metrics sent with each scan (schema 3) |
 | `includes/site-health.php` | The site checks sent as `detailed.site_health` (updates, debug output, search visibility, table engines, transients, administrators, file editor), merged with the two files below |
 | `includes/server-checks.php` | Upload limit, PHP extensions, disk space, load and memory (null when the host doesn't let PHP read them) |

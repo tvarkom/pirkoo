@@ -37,6 +37,7 @@ require_once __DIR__ . '/includes/white-label.php';
 require_once __DIR__ . '/includes/relay.php';
 require_once __DIR__ . '/includes/sync.php';
 require_once __DIR__ . '/includes/manage.php';
+require_once __DIR__ . '/includes/content.php';
 require_once __DIR__ . '/includes/business.php';
 require_once __DIR__ . '/includes/funnel.php';
 require_once __DIR__ . '/includes/metrics.php';
@@ -78,6 +79,11 @@ add_filter( 'cron_schedules', 'pirkoo_relay_schedules' );
 add_action( PIRKOO_RELAY_HOOK, 'pirkoo_relay_collect' );
 add_action( 'admin_init', 'pirkoo_relay_schedule' );
 register_deactivation_hook( __FILE__, 'pirkoo_relay_deactivate' );
+
+// Content slots (includes/content.php): the [pirkoo_slot] shortcode and, with Elementor Pro, the
+// "Pirkoo slot" dynamic tags; the app changes them through POST /pirkoo/v1/content.
+add_shortcode( 'pirkoo_slot', 'pirkoo_slot_shortcode' );
+add_action( 'elementor/dynamic_tags/register', 'pirkoo_register_elementor_tags' );
 
 add_action( 'admin_notices', 'pirkoo_admin_notices' );
 add_action( 'admin_init', 'pirkoo_privacy_policy_content' );
