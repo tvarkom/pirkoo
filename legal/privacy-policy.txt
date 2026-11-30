@@ -139,7 +139,7 @@ When an Owner buys a plan, the payment page is Stripe's. Link, a Stripe company 
 Emails we send
 --------------
 
-The app sends only these emails, each in the recipient's language: login codes; invitations to a company; to a company's Owners and Admins, a notice when a store is disconnected from its Plugins screen, when a store stops answering the uptime checks and when it's back. We send no marketing email.
+The app sends only these emails, each in the recipient's language: login codes; invitations to a company; to a company's Owners and Admins, a notice when a store is disconnected from its Plugins screen, when a store stops answering the uptime checks and when it's back; and, while the company has a plan, a security alert when a store's WordPress, a plugin or a theme has a new known vulnerability rated High or Critical, and on Mondays a summary of the stores with known vulnerabilities or updates waiting. Each person can turn the security alert and the summary off in the app (Email alerts in the account menu) or with the link in each of them. We send no marketing email.
 
 Legal basis (Art. 6 GDPR), by purpose
 -------------------------------------
