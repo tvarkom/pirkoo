@@ -3,7 +3,7 @@ Pirkoo
 
 The terms for using Pirkoo (Multi-Store WooCommerce Manager): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
 
-Last updated: 30 November 2026 (version 0.4.8)
+Last updated: 30 November 2026 (version 0.4.9)
 
 Who we are
 ----------
@@ -63,7 +63,7 @@ Price and access
 
 * Pirkoo is a paid service for businesses. A person's first company can start its plan with a free trial of 14 days, with no card needed. During the trial the company can use everything the chosen plan includes, up to that plan's store limit. Each person gets one trial. A company without a plan or a trial can't hold stores.
 
-* For more stores and for everything Pirkoo does, a company buys a paid plan, per company, paid monthly or yearly. The plans, their store limits, what each includes and their prices (VAT included where it applies) are shown on the Billing page in the app; for more stores than the largest plan allows, write to contact@pirkoo.com for a custom plan. A company's Owners buy and manage its plan on the Billing page; the payment page shows the total, VAT included, before you pay.
+* To use Pirkoo after the trial, or without one, a company buys a paid plan, per company, paid monthly or yearly. The plans, their store limits, what each includes and their prices (VAT included where it applies) are shown on the Billing page in the app; for more stores than the largest plan allows, write to contact@pirkoo.com for a custom plan. A company's Owners buy and manage its plan on the Billing page; the payment page shows the total, VAT included, before you pay.
 
 * Plans are sold only to businesses, for use in their trade or profession, not to consumers. By buying a plan you confirm you're buying it for a business.
 

@@ -19,7 +19,7 @@ Your Pirkoo account
 
 * Logging in: you log in to app.pirkoo.com with your email address. We email you a 6-digit login code, which works for 10 minutes and for 5 tries, and keep the address, the time, your IP address and a one-way hash of the code (never the code itself) with the request, to check the code and to limit how many codes can be asked for. When you enter the right code, we create your account if you don't have one (your email address, when you joined and last logged in, and the language you use the app in: English or Brazilian Portuguese, taken from your browser at your first login and changed in the account menu) and a session, kept in one cookie (below). The app and its emails to you are in that language.
 
-* Companies: an account belongs to companies, and a company holds stores. We keep each company's name, its people and their roles (Owner, Admin, Member, Viewer or Customer), the stores given to each Customer, and, for each person, which company is the first they created (the free one).
+* Companies: an account belongs to companies, and a company holds stores. We keep each company's name, its people and their roles (Owner, Admin, Member, Viewer or Customer), the stores given to each Customer, and, for each person, which company is the first they created (only that company can start a free trial).
 
 * Invitations: when someone in a company invites you, we keep your email address, the role offered, who invited you and when, and email you the invitation. You don't need an account to receive one.
 
