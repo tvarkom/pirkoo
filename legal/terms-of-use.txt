@@ -3,7 +3,7 @@ Pirkoo
 
 The terms for using Pirkoo (Multi-Store WooCommerce Manager): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
 
-Last updated: 29 November 2026 (version 0.4.7)
+Last updated: 30 November 2026 (version 0.4.8)
 
 Who we are
 ----------
@@ -23,11 +23,13 @@ For the WooCommerce stores your company connects, Pirkoo:
 
 * shows the store's WordPress version, plugins and themes with their updates, its PHP errors of the last 7 days and the known vulnerabilities of what is installed, and updates a plugin, a theme or WordPress when an Owner or Admin asks for it;
 
-* checks every 5 minutes that the store answers and emails the company's Owners and Admins when it doesn't and when it's back, tests its home page's performance once a day, and looks for broken links once a week.
+* checks every 5 minutes that the store answers and emails the company's Owners and Admins when it doesn't and when it's back, tests its home page's performance once a day, and looks for broken links once a week;
+
+* changes the content slots and the classic WordPress menus your company sets up for a store, when an Owner, an Admin or a Customer your company allows makes the change in the app.
 
 Our scanner and monitors load your store's public pages like a visitor would. The plugin sends data it reads on your store's server, including the store's business context, a profile of one checkout page load and the records above. What is collected, why, who else processes it and how long it's kept is described in our Privacy Policy (https://pirkoo.com/privacy/, also shipped with the plugin), which is part of how the service works.
 
-On your store, the plugin keeps its own settings, a small table of daily shop totals and short-lived working values, and for the checkout profile it uses a temporary cart that is never saved. It changes nothing else, except that it updates a plugin, a theme or WordPress when an Owner or Admin of your company starts that update in the app. Uninstalling the plugin removes what it kept.
+On your store, the plugin keeps its own settings, a small table of daily shop totals and short-lived working values, and for the checkout profile it uses a temporary cart that is never saved. It changes nothing else, except that it updates a plugin, a theme or WordPress when an Owner or Admin of your company starts that update in the app, and it changes a content slot or a classic menu, adding an uploaded image to the store's media library, when someone your company allows does so in the app. Uninstalling the plugin removes what it kept, but not the images it added to the media library.
 
 Results describe your store at the moment of each scan or check, and can vary with traffic, hosting and caching.
 
@@ -36,7 +38,7 @@ Accounts and companies
 
 * You log in with your email address; keep access to it private, because it's how you get in.
 
-* A company holds stores and has people with roles: Owners manage everything, including deleting the company; Admins manage stores and people (except Owners) and start updates; Members see the company's pages and run scans; Viewers see the company's pages; Customers see only the stores the company gives them, including those stores' shoppers' data, and change nothing. The company's Owners are responsible for who they invite, the roles they give and the stores they give to Customers: everyone in the company except Customers sees all its stores' data, including the shoppers' data in the store records.
+* A company holds stores and has people with roles: Owners manage everything, including deleting the company; Admins manage stores and people (except Owners) and start updates; Members see the company's pages and run scans; Viewers see the company's pages; Customers see only the stores the company gives them, including those stores' shoppers' data, and change nothing, except the content slots and menus of the stores where the company lets them edit content. The company's Owners are responsible for who they invite, the roles they give and the stores they give to Customers: everyone in the company except Customers sees all its stores' data, including the shoppers' data in the store records.
 
 * A store is connected to one company at a time. Connecting it to another company ends the first connection; the first company keeps what it had, and keeps seeing the store's scan results, until it removes the store.
 
@@ -92,6 +94,8 @@ Results and updates
 Results are information to help you decide what to improve. They aren't a guarantee of any result, and you decide which changes to make. The fixes and plugins Pirkoo suggests are suggestions, not instructions.
 
 An update you start from the app runs on your store the way WordPress's own Dashboard → Updates does, and can break a store just as that can. Back up your store before updating or making changes, and test them on a staging copy where possible.
+
+Content changes made in the app go live on the store at once. Your company is responsible for what its people, including its Customers, publish through Pirkoo, and for having the right to use the images and texts they upload. Pirkoo changes only the slots and menus your company set up.
 
 Availability and changes
 ------------------------

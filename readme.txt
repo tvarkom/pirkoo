@@ -4,7 +4,7 @@ Tags: woocommerce, multi-store, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.10.1
+Stable tag: 0.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -171,6 +171,11 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
 == Changelog ==
+
+= 0.11.0 =
+* Content editing: when the agency sets up content slots in Pirkoo, the `[pirkoo_slot]` shortcode and the Elementor Pro "Pirkoo slot" tag show a text or image that the agency's team, or the clients it allows, change from app.pirkoo.com, with the last 50 changes kept so a change can be undone. Uploaded images are added to the media library and never deleted.
+* Menus: the agency's team, or the clients it allows, can change the site's classic WordPress menus (Appearance → Menus) from app.pirkoo.com: rename, reorder, nest and remove items, and add links to pages, products, product categories or a web address.
+* The Terms of Use (version 0.4.8) and the Privacy Policy shipped with the plugin describe content editing: what changes on the store, who is responsible for what is published, and that the slots' history keeps the last 50 changes.
 
 = 0.10.1 =
 * The Terms of Use (version 0.4.7) and the Privacy Policy shipped with the plugin describe the 14-day free trial instead of the former free plan, no longer offer the 60-day money-back guarantee (companies whose plan started before 29 November 2026 keep it), and say that the stores of a trial that ends without a card, or is cancelled before its first payment, are deleted 30 days later, after an email to the Owners. No change in what the plugin does.
