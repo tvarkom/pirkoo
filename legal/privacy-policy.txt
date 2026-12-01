@@ -29,6 +29,8 @@ Your Pirkoo account
 
 * Usage records: we record how you use the app (logins, stores connected, disconnected and removed, scans asked for, refused and finished, dashboards viewed, and changes to a company's plan), linked to your account and company, to improve Pirkoo. They hold the app's own numbers for the account, company and store, the action and its time; never your IP address, browser, email address or store data. We keep them 13 months, then only monthly totals without any link to you. We use no analytics cookies or third-party analytics.
 
+* Account activity log: who in your company invited, removed or changed people, connected, disconnected or removed stores, changed the plan, the white label or the domain, with their email address and the time. Owners and Admins see it in Settings → Activity. Kept 12 months.
+
 Companies' own domains
 ----------------------
 
@@ -139,7 +141,7 @@ When an Owner buys a plan, the payment page is Stripe's. Link, a Stripe company 
 Emails we send
 --------------
 
-The app sends only these emails, each in the recipient's language: login codes; invitations to a company; to a company's Owners and Admins, a notice when a store is disconnected from its Plugins screen, when a store stops answering the uptime checks and when it's back; and, while the company has a plan, a security alert when a store's WordPress, a plugin or a theme has a new known vulnerability rated High or Critical, and on Mondays a summary of the stores with known vulnerabilities or updates waiting. Each person can turn the security alert and the summary off in the app (Email alerts in the account menu) or with the link in each of them. We send no marketing email.
+The app sends only these emails, each in the recipient's language: login codes; invitations to a company; to a company's Owners and Admins, a notice when a store is disconnected from its Plugins screen, when a store stops answering the uptime checks and when it's back; and, while the company has a plan, a security alert when a store's WordPress, a plugin or a theme has a new known vulnerability rated High or Critical, and on Mondays a summary of the stores with known vulnerabilities or updates waiting. Each person can turn the security alert and the summary off in the app (Email alerts in the account menu) or with the link in each of them. If a connected store stops working with Pirkoo for two days (its scans or data copy fail), its company's Owners and Admins get an email, and another when it works again. About your company's plan: when a payment fails, 3 days before a free trial ends, when a trial is paused (with the date its stores would be deleted), when a plan stays unpaid and when a plan ends, its Owners get an email. We send no marketing email.
 
 Legal basis (Art. 6 GDPR), by purpose
 -------------------------------------
@@ -174,6 +176,8 @@ Who processes data for us
 -------------------------
 
 * Fly.io: hosts app.pirkoo.com, pirkoo.com, Pirkoo's API and our scanner, with their databases and logs, on servers in Amsterdam, Netherlands.
+
+* Tigris Data: stores the off-site backup of the app's database (through Fly.io).
 
 * Cloudflare: DNS for pirkoo.com and network protection for the website pirkoo.com (not for the app).
 
@@ -216,6 +220,8 @@ These periods are applied automatically by our software:
 
 * Usage records: 13 months, then monthly totals only.
 
+* Account activity log: 12 months.
+
 * Google Analytics: visit data from pirkoo.com, collected with your consent, is kept for 14 months, then deleted automatically by Google Analytics. Your consent choice stays in your browser until you change it or clear your browser's storage.
 
 * On your store's server: the plugin's daily shop totals, 35 days; its settings and those totals, until you uninstall the plugin.
@@ -225,6 +231,8 @@ Other copies:
 * Our mailboxes hold the emails you send us. They have no automatic deletion: we keep these messages for as long as we need them to deal with your request and any follow-up, and longer only where the law requires it.
 
 * Database snapshots: our hosting provider takes daily snapshots of our databases, plus one before some updates, and deletes each after 5 days. Data we've deleted can remain in a snapshot until it expires. We use snapshots only to restore our service, and if we restore one, we delete again anything that had already been deleted.
+
+* Off-site backup: a continuous, encrypted copy of the app's database in a storage bucket at Tigris (provided through Fly.io), kept for 7 days. Data we've deleted can remain in it until then; we use it only to restore our service.
 
 * Logs: our service logs record store addresses and technical identifiers, not scan contents, email addresses, login codes or login links. Our hosting provider keeps them for about 7 days.
 
