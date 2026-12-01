@@ -3,7 +3,7 @@ Pirkoo
 
 What personal data Pirkoo handles (the app at app.pirkoo.com, the WooCommerce plugin that connects your store to it, and the website pirkoo.com), why, who processes it for us and how long we keep it. Pirkoo is made by tvarkom.
 
-Last updated: 30 November 2026
+Last updated: 1 December 2026
 
 Who we are
 ----------
@@ -164,6 +164,11 @@ When you email us
 -----------------
 
 We keep your messages and contact details to answer you and, if you become a client, to do the work. Legal basis: taking steps at your request or performing a contract (Art. 6(1)(b)), or our legitimate interest in answering enquiries (Art. 6(1)(f)).
+
+Agencies we contact
+-------------------
+
+We sometimes email agencies that may find Pirkoo useful, using a work email address the agency publishes for business contact, only where the law of the agency's country allows it. We keep the person's name, role, work email, where we found it and the dates we wrote, on the basis of our legitimate interest in telling businesses about Pirkoo (Art. 6(1)(f)). We delete them 6 months after our last email if there's no reply. You can object at any time by replying or by emailing privacy@pirkoo.com; we then stop and keep only your email address on a do-not-contact list so we don't write again.
 
 Who processes data for us
 -------------------------
