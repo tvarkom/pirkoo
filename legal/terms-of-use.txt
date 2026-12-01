@@ -3,7 +3,7 @@ Pirkoo
 
 The terms for using Pirkoo (Multi-Store WooCommerce Manager): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
 
-Last updated: 30 November 2026 (version 0.4.9)
+Last updated: 1 December 2026 (version 0.4.10). The deletions after a store is disconnected and after a paid plan ends apply from 1 January 2027.
 
 Who we are
 ----------
@@ -40,7 +40,7 @@ Accounts and companies
 
 * A company holds stores and has people with roles: Owners manage everything, including deleting the company; Admins manage stores and people (except Owners) and start updates; Members see the company's pages and run scans; Viewers see the company's pages; Customers see only the stores the company gives them, including those stores' shoppers' data, and change nothing, except the content slots and menus of the stores where the company lets them edit content. The company's Owners are responsible for who they invite, the roles they give and the stores they give to Customers: everyone in the company except Customers sees all its stores' data, including the shoppers' data in the store records.
 
-* A store is connected to one company at a time. Connecting it to another company ends the first connection; the first company keeps what it had, and keeps seeing the store's scan results, until it removes the store.
+* A store is connected to one company at a time. Connecting it to another company ends the first connection; the first company keeps what it had until then, but not the scans run while the store is connected to the other company, and the store's shoppers are hidden from it at once and deleted 30 days later unless the store is connected to it again.
 
 * You may connect only stores you own or are authorized to manage, and you're responsible for having the right to send us the store's data described in the Privacy Policy. For the shoppers' data in the store records, the store is the data controller and we act on its behalf, as the Privacy Policy describes; ask privacy@pirkoo.com for a data processing agreement.
 
@@ -73,7 +73,7 @@ Price and access
 
 * A company whose plan started before 29 November 2026 keeps the money-back guarantee of version 0.4.6 of these terms.
 
-* If a payment fails, it's tried again for a few days and the plan stays active meanwhile. When a plan ends (cancelled or unpaid), the company can't hold stores until it buys a plan again. It's paused as below, and only its Owner can open it.
+* If a payment fails, it's tried again for a few days and the plan stays active meanwhile. When a plan ends (cancelled or unpaid), the company can't hold stores until it buys a plan again. It's paused as below, and only its Owner can open it. If no plan is bought within 90 days of the end of a paid plan, its stores and their data are deleted; its Owners get an email at least 7 days before.
 
 * If a trial ends without a card, or is cancelled before its first payment, or its first payment fails, the company is paused. If no plan is bought within 30 days of the pause, its stores and their data are deleted. The company, its people and its billing details stay, so it can buy a plan and connect stores again. Its Owners get an email at least 7 days before.
 
@@ -118,9 +118,11 @@ Your data when access is paused or a company ends
 
 How we handle personal data is described in our Privacy Policy (https://pirkoo.com/privacy/). In short:
 
-* A paused company keeps its pages and history; nothing is deleted for that reason, except a trial paused without a card or cancelled before its first payment, whose stores are deleted 30 days after the pause. The usual retention periods keep running (for example, orders leave our copy 12 months after they were placed, and scan results 12 months after each scan).
+* A paused company keeps its pages and history; nothing is deleted for that reason, except a trial paused without a card or cancelled before its first payment, whose stores are deleted 30 days after the pause, and a company whose paid plan ended, whose stores are deleted 90 days after it ended. The usual retention periods keep running (for example, orders leave our copy 12 months after they were placed, and scan results 12 months after each scan).
 
-* Removing a store deletes its data from the company; deleting the company deletes all of them. What was deleted can remain in our provider's database snapshots for up to 5 days.
+* A disconnected store's shoppers (names, email addresses, phone numbers, companies and addresses) are hidden from everyone in the company at once, and deleted 30 days after the disconnection unless the store is connected to the company again; its other records and history stay.
+
+* Removing a store deletes its data from the company; deleting the company deletes all of them. What was deleted can remain in our backups for up to 7 days.
 
 * The app has no export of its own. Before deleting a store or a company, ask privacy@pirkoo.com if you need a copy of your data; your rights under data protection law are in the Privacy Policy. Your store's own data stays on your store: Pirkoo holds a copy, never the original.
 
