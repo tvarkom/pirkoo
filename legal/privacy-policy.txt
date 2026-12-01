@@ -185,7 +185,7 @@ Who processes data for us
 
 * Stripe: provides the payment pages, the subscription records and the billing portal. For the payments themselves, Link (Stripe) is the merchant of record and a controller (see "Paying for a plan").
 
-* Google: Google Workspace hosts our mailboxes; Google PageSpeed Insights tests your store's public home page (it receives only its address); Google Analytics measures visits to pirkoo.com, only with your consent.
+* Google: Google Workspace hosts our mailboxes and our list of agencies we contact; Google PageSpeed Insights tests your store's public home page (it receives only its address); Google Analytics measures visits to pirkoo.com, only with your consent.
 
 Wordfence isn't one of them: we download its public vulnerability list and send it nothing about you or your store.
 
