@@ -74,7 +74,7 @@ Your audit history. For each completed scan we keep: the health score and risk l
 
 Your store's profile. We keep the latest business context of each store (not the analysis, the store data, the checkout profile or any sales amount), replaced by each scan. We use it as totals across stores, for example how many stores per country, size or checkout type, to understand which stores use Pirkoo, and to support your store when you contact us.
 
-Who sees a store. Only the people in a company holding the store, on app.pirkoo.com. Scan results and their history are kept per store address: if two companies hold the same store (for example an agency and the shop owner), each sees them, including the scans started after the store was connected to the other company. The store's records, WordPress inventory and monitoring (below) are kept per company: only the company the store is connected to receives new ones; a company holding it without a connection keeps what it had until it removes the store.
+Who sees a store. Only the people in a company holding the store, on app.pirkoo.com. Scan results and their history are kept per store address, and a company sees only the scans run while the store was connected to it: if two companies hold the same store (for example an agency and the shop owner), neither sees the scans run while the store was connected to the other. The store's records, WordPress inventory and monitoring (below) are kept per company: only the company the store is connected to receives new ones; a company holding it without a connection keeps what it had until it removes the store.
 
 Store records
 -------------
@@ -91,7 +91,7 @@ From Pirkoo 0.4, so the people in the company a store is connected to can see it
 
 For the shoppers' data in these records, the store is the data controller and we process it on the store's behalf, under the store's instructions, only to show it to the people in the store's company on app.pirkoo.com: we don't contact shoppers, combine their data across stores, use it for our statistics or share it with anyone but the providers below. Stores that need a data processing agreement can ask for one at privacy@pirkoo.com. Shoppers with a request about their data should contact the store; we help the store answer it.
 
-We delete orders and their refunds 12 months after the order was placed. Customers, products and coupons stay in our copy until the store is removed from the company or the company is deleted, which deletes all of the store's records; one deleted on the store afterwards isn't removed from our copy by itself. Disconnecting a store stops the daily copy and keeps what was copied until then.
+We delete orders and their refunds 12 months after the order was placed. Customers, products and coupons stay in our copy until the store is removed from the company or the company is deleted, which deletes all of the store's records; one deleted on the store afterwards isn't removed from our copy by itself. Disconnecting a store stops the daily copy and keeps what was copied until then, but what identifies its shoppers (names, email addresses, phone numbers, companies and addresses, and the Customers page) is hidden from everyone in the company at once, and shown again if the company connects the store again.
 
 WordPress management and monitoring
 -----------------------------------
@@ -123,7 +123,7 @@ A company holds stores only with a plan or during its free trial. When a company
 Disconnecting, removing and deleting
 ------------------------------------
 
-* Disconnecting a store (in the app or from its Plugins screen) ends its connection: scans, the daily copies, updates and monitoring stop. Its results, records and history stay in the company. When a store is disconnected from its Plugins screen, the company's Owners and Admins get an email.
+* Disconnecting a store (in the app or from its Plugins screen) ends its connection: scans, the daily copies, updates and monitoring stop. Its results, records and history stay in the company, with its shoppers hidden as described above. When a store is disconnected from its Plugins screen, the company's Owners and Admins get an email.
 
 * Removing a store from a company deletes it from that company with its records, inventory, update log and monitoring data. When no other company holds the store, its scan results, history, analyses and profile are deleted from our systems too; when another company holds it, they stay for that company.
 
