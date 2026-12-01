@@ -4,7 +4,7 @@ Tags: woocommerce, multi-store, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.11.0
+Stable tag: 0.11.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -171,6 +171,9 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
 == Changelog ==
+
+= 0.11.1 =
+* The Terms of Use (version 0.4.10) and the Privacy Policy shipped with the plugin match pirkoo.com. They describe the store and billing emails, the account activity log, the off-site backup, the agencies we contact, and, from 1 January 2027, the deletion of a disconnected store's shoppers after 30 days and of a company's stores 90 days after its paid plan ends. No code changes.
 
 = 0.11.0 =
 * Content editing: when the agency sets up content slots in Pirkoo, the `[pirkoo_slot]` shortcode and the Elementor Pro "Pirkoo slot" tag show a text or image that the agency's team, or the clients it allows, change from app.pirkoo.com, with the last 50 changes kept so a change can be undone. Uploaded images are added to the media library and never deleted.
