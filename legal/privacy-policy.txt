@@ -170,7 +170,7 @@ We keep your messages and contact details to answer you and, if you become a cli
 Agencies we contact
 -------------------
 
-We sometimes email agencies that may find Pirkoo useful, using a work email address the agency publishes for business contact, only where the law of the agency's country allows it. We keep the person's name, role, work email, where we found it and the dates we wrote, on the basis of our legitimate interest in telling businesses about Pirkoo (Art. 6(1)(f)). We delete them 6 months after our last email if there's no reply. You can object at any time by replying or by emailing privacy@pirkoo.com; we then stop and keep only your email address on a do-not-contact list so we don't write again.
+We sometimes contact people at agencies that may find Pirkoo useful: by email, using a work email address the agency publishes for business contact, only where the law of the agency's country allows it; or on LinkedIn, with connection requests and messages we send by hand. We keep the person's name, role, company, work email or LinkedIn profile link, where we found it and the dates we wrote, on the basis of our legitimate interest in telling businesses about Pirkoo (Art. 6(1)(f)). We delete them 6 months after our last message if there's no reply. You can object at any time by replying or by emailing privacy@pirkoo.com; we then stop and keep only your email address or profile link on a do-not-contact list so we don't write again.
 
 Who processes data for us
 -------------------------
