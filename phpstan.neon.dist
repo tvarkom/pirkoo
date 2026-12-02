@@ -12,6 +12,7 @@ parameters:
     scanFiles:
         # Elementor publishes no stubs: the few classes the "Pirkoo slot" dynamic tags use.
         - phpstan-elementor-stubs.php
+        - phpstan-action-scheduler-stubs.php
         - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
     # Docblocks in WordPress, WooCommerce and other plugins aren't guarantees (filters pass
     # whatever other code returns; WC()->cart is null outside the front end), so the
