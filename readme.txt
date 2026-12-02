@@ -4,7 +4,7 @@ Tags: woocommerce, multi-store, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.11.1
+Stable tag: 0.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,7 +28,7 @@ Pirkoo is a Multi-Store WooCommerce Manager, made for store owners and for the a
 * ✅ A weekly hunt for broken links and images
 * ✅ Plugin and theme updates in one click; WordPress updates pointed out
 * ✅ Known vulnerabilities and PHP errors
-* ✅ Orders, refunds, customers and coupons
+* ✅ Orders, refunds, customers and coupons, with order and stock changes
 * ✅ Product, category and stock reports
 * ✅ Teams with roles, for agencies and their clients
 * ✅ In English and Brazilian Portuguese
@@ -171,6 +171,11 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
 == Changelog ==
+
+= 0.12.0 =
+* Orders: the agency's team, or the clients it allows, can change an order from app.pirkoo.com: its status, notes (private, or to the shopper), the items of an order not yet completed (totals recalculated, stock adjusted) and the billing and shipping details. No refunds. A change made on an order that changed in WooCommerce since Pirkoo last copied it is refused, and the app shows the current order.
+* Stock: the agency's team, or the clients it allows, can set a product's or variation's stock quantity, or the stock status of a product that doesn't track it.
+* The Terms of Use (version 0.4.11) and the Privacy Policy shipped with the plugin describe order and stock changes and their history.
 
 = 0.11.1 =
 * The Terms of Use (version 0.4.10) and the Privacy Policy shipped with the plugin match pirkoo.com. They describe the store and billing emails, the account activity log, the off-site backup, the agencies we contact, and, from 1 January 2027, the deletion of a disconnected store's shoppers after 30 days and of a company's stores 90 days after its paid plan ends. No code changes.

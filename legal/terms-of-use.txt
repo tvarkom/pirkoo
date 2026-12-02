@@ -3,7 +3,7 @@ Pirkoo
 
 The terms for using Pirkoo (Multi-Store WooCommerce Manager): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
 
-Last updated: 1 December 2026 (version 0.4.10). The deletions after a store is disconnected and after a paid plan ends apply from 1 January 2027.
+Last updated: 2 December 2026 (version 0.4.11). The deletions after a store is disconnected and after a paid plan ends apply from 1 January 2027.
 
 Who we are
 ----------
@@ -25,11 +25,13 @@ For the WooCommerce stores your company connects, Pirkoo:
 
 * checks every 5 minutes that the store answers and emails the company's Owners and Admins when it doesn't and when it's back, tests its home page's performance once a day, and looks for broken links once a week;
 
-* changes the content slots and the classic WordPress menus your company sets up for a store, when an Owner, an Admin or a Customer your company allows makes the change in the app.
+* changes the content slots and the classic WordPress menus your company sets up for a store, when an Owner, an Admin or a Customer your company allows makes the change in the app;
+
+* from Pirkoo 0.12, changes a store's orders (status, notes, the items of an order not yet completed, billing and shipping details; not refunds) when an Owner, an Admin or a Customer your company allows makes the change in the app, and products' stock when an Owner, an Admin, a Member or a Customer your company allows does.
 
 Our scanner and monitors load your store's public pages like a visitor would. The plugin sends data it reads on your store's server, including the store's business context, a profile of one checkout page load and the records above. What is collected, why, who else processes it and how long it's kept is described in our Privacy Policy (https://pirkoo.com/privacy/, also shipped with the plugin), which is part of how the service works.
 
-On your store, the plugin keeps its own settings, a small table of daily shop totals and short-lived working values, and for the checkout profile it uses a temporary cart that is never saved. It changes nothing else, except that it updates a plugin, a theme or WordPress when an Owner or Admin of your company starts that update in the app, and it changes a content slot or a classic menu, adding an uploaded image to the store's media library, when someone your company allows does so in the app. Uninstalling the plugin removes what it kept, but not the images it added to the media library.
+On your store, the plugin keeps its own settings, a small table of daily shop totals and short-lived working values, and for the checkout profile it uses a temporary cart that is never saved. It changes nothing else, except that it updates a plugin, a theme or WordPress when an Owner or Admin of your company starts that update in the app, it changes a content slot or a classic menu, adding an uploaded image to the store's media library, when someone your company allows does so in the app, and it changes an order or a product's stock when someone your company allows does so in the app. WooCommerce handles those changes as if they were made in wp-admin, including the emails it sends shoppers and the stock it adjusts; your company is responsible for the changes its people make. Uninstalling the plugin removes what it kept, but not the images it added to the media library.
 
 Results describe your store at the moment of each scan or check, and can vary with traffic, hosting and caching.
 

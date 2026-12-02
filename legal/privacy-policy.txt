@@ -3,7 +3,7 @@ Pirkoo
 
 What personal data Pirkoo handles (the app at app.pirkoo.com, the WooCommerce plugin that connects your store to it, and the website pirkoo.com), why, who processes it for us and how long we keep it. Pirkoo is made by tvarkom.
 
-Last updated: 1 December 2026
+Last updated: 2 December 2026
 
 Who we are
 ----------
@@ -92,6 +92,8 @@ From Pirkoo 0.4, so the people in the company a store is connected to can see it
 * Products and variations: name, SKU, type, status, regular price and price, stock settings and quantity, categories, attributes, the address of the product's page and of its thumbnail image, and when they were created and changed. Coupons: code, type, amount, description, dates, how many times used, usage restrictions (such as minimum spend, usage limits and the products and categories they apply to; for a coupon limited to certain email addresses, only how many there are, not the addresses) and custom fields, as for orders.
 
 For the shoppers' data in these records, the store is the data controller and we process it on the store's behalf, under the store's instructions, only to show it to the people in the store's company on app.pirkoo.com: we don't contact shoppers, combine their data across stores, use it for our statistics or share it with anyone but the providers below. Stores that need a data processing agreement can ask for one at privacy@pirkoo.com. Shoppers with a request about their data should contact the store; we help the store answer it.
+
+Changing orders and stock. From Pirkoo 0.12, a company's Owners and Admins, and the Customers it allows, can change a connected store's orders in the app (the status, notes, the items of an order not yet completed, and the billing and shipping details; not refunds), and its Owners, Admins and Members, and the Customers it allows, can change products' stock. The change passes through our servers to the store's WordPress, where the plugin makes it with WooCommerce as if it were made in wp-admin: WooCommerce may email the shopper (for example about a new status, or a note written to the shopper), and the plugin adds a private note to the order with the email address of the person who changed its status or wrote a note. We keep a history of each change (who made it, when, which order or product, and what changed: the old and new status, items, stock or address; not a note's text) so that it can be undone, and tell the company's Owners and Admins about the changes its Customers made in its activity emails. The shoppers' data in this history is processed on the store's behalf, as above.
 
 We delete orders and their refunds 12 months after the order was placed. Customers, products and coupons stay in our copy until the store is removed from the company or the company is deleted, which deletes all of the store's records; one deleted on the store afterwards isn't removed from our copy by itself. Disconnecting a store stops the daily copy and keeps what was copied until then, but what identifies its shoppers (names, email addresses, phone numbers, companies and addresses, and the Customers page) is hidden from everyone in the company at once, and shown again if the company connects the store again. From 1 January 2027, if the store isn't connected to the company again within 30 days, we delete what identifies its shoppers: its customer records, and the names, contact details, addresses, notes and custom fields of its orders; the orders' amounts stay for the reports.
 
@@ -207,6 +209,8 @@ These periods are applied automatically by our software:
 * Store records: orders and refunds, 12 months after the order was placed; customers, products and coupons, until the store is removed from the company or the company is deleted, which deletes all of the store's records. From 1 January 2027: what identifies a disconnected store's shoppers, 30 days after the disconnection unless it's connected to the company again; a company's stores, 90 days after its paid plan ended unless it buys a plan.
 
 * WordPress inventory and update log: while the store is in the company. Uptime checks: 30 days; uptime incidents: 12 months after they ended. Performance tests: 12 months. Broken links: the store's last 5 weekly checks. All of them are deleted when the store is removed or its company deleted.
+
+* Order and stock changes made in the app: 12 months after the change; an address change, when the shopper's data is erased (above); all deleted when the store is removed or its company deleted.
 
 * Content slots and their history: the last 50 changes per slot or menu, while the store is in the company; deleted when the store is removed or its company deleted.
 
