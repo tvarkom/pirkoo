@@ -21,6 +21,11 @@ delete_transient( 'pirkoo_relay_running' );
 wp_clear_scheduled_hook( 'pirkoo_relay_collect' );
 delete_transient( 'pirkoo_verify_token' );
 delete_option( 'pirkoo_funnel_since' );
+// A backup job in progress: its steps stop (the backups themselves are in Pirkoo's storage).
+delete_option( 'pirkoo_backup_job' );
+if ( function_exists( 'as_unschedule_all_actions' ) ) {
+	as_unschedule_all_actions( 'pirkoo_backup_step' );
+}
 delete_transient( 'pirkoo_profile_token' );
 delete_transient( 'pirkoo_profile_result' );
 global $wpdb;

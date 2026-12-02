@@ -6,6 +6,7 @@
 	<exclude-pattern>/vendor/*</exclude-pattern>
 	<!-- PHPStan's stand-ins for Elementor's classes, not shipped. -->
 	<exclude-pattern>/phpstan-elementor-stubs\.php</exclude-pattern>
+	<exclude-pattern>/phpstan-action-scheduler-stubs\.php</exclude-pattern>
 	<arg name="extensions" value="php"/>
 	<arg value="sp"/>
 
