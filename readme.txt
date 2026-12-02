@@ -4,7 +4,7 @@ Tags: woocommerce, multi-store, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.12.0
+Stable tag: 0.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,7 @@ Pirkoo is a Multi-Store WooCommerce Manager, made for store owners and for the a
 * ✅ Known vulnerabilities and PHP errors
 * ✅ Orders, refunds, customers and coupons, with order and stock changes
 * ✅ Product, category and stock reports
+* ✅ Nightly database backups, encrypted, kept 30 days
 * ✅ Teams with roles, for agencies and their clients
 * ✅ In English and Brazilian Portuguese
 * 💥 14-day free trial, no credit card required (see the FAQ)
@@ -171,6 +172,10 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
 == Changelog ==
+
+= 0.13.0 =
+* Backups: every night Pirkoo backs up the store's WordPress database, encrypted on the store with the store's own key, straight to Pirkoo's storage in the EU, and keeps each backup 30 days. The agency's Owners and Admins can start a backup and download a backup's database from app.pirkoo.com. The backup runs in short steps through Action Scheduler (part of WooCommerce), so it works on hosts with short PHP time limits.
+* The Terms of Use (version 0.4.12) and the Privacy Policy shipped with the plugin describe backups, and name Hetzner as the provider that stores them.
 
 = 0.12.0 =
 * Orders: the agency's team, or the clients it allows, can change an order from app.pirkoo.com: its status, notes (private, or to the shopper), the items of an order not yet completed (totals recalculated, stock adjusted) and the billing and shipping details. No refunds. A change made on an order that changed in WooCommerce since Pirkoo last copied it is refused, and the app shows the current order.
