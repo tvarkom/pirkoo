@@ -372,6 +372,8 @@ function pirkoo_register_routes() {
 		'/white-label' => 'pirkoo_rest_white_label',
 		'/content'     => 'pirkoo_rest_content',
 		'/menus'       => 'pirkoo_rest_menus',
+		'/order'       => 'pirkoo_rest_order',
+		'/stock'       => 'pirkoo_rest_stock',
 	) as $route => $callback ) {
 		register_rest_route(
 			'pirkoo/v1',

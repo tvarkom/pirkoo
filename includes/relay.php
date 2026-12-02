@@ -239,6 +239,8 @@ function pirkoo_relay_run( array $task ) {
 		'/white-label' => 'pirkoo_rest_white_label',
 		'/content'     => 'pirkoo_rest_content',
 		'/menus'       => 'pirkoo_rest_menus',
+		'/order'       => 'pirkoo_rest_order',
+		'/stock'       => 'pirkoo_rest_stock',
 	);
 	$route  = isset( $task['route'] ) && is_string( $task['route'] ) ? $task['route'] : '';
 	if ( ! isset( $routes[ $route ] ) ) {
@@ -271,6 +273,7 @@ function pirkoo_relay_run( array $task ) {
 			'body'   => array(
 				'code'    => (string) $result->get_error_code(),
 				'message' => $result->get_error_message(),
+				'data'    => is_array( $data ) ? $data : null, // As the REST answer: a 409's current record (includes/orders.php).
 			),
 		);
 	}
