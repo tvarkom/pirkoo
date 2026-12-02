@@ -296,7 +296,7 @@ class Pirkoo_Orders_Test extends Pirkoo_Test_Case {
 
 	public function test_stock_set_adjust_and_expect() {
 		$product = $this->product( '10', 20 );
-		$seen    = pirkoo_sync_time( $product->get_date_modified() );
+		$seen    = pirkoo_sync_time( wc_get_product( $product->get_id() )->get_date_modified() );
 
 		$set = $this->send(
 			'/pirkoo/v1/stock',
@@ -342,7 +342,7 @@ class Pirkoo_Orders_Test extends Pirkoo_Test_Case {
 			'/pirkoo/v1/stock',
 			array(
 				'product_id'   => $product->get_id(),
-				'modified'     => pirkoo_sync_time( $product->get_date_modified() ),
+				'modified'     => pirkoo_sync_time( wc_get_product( $product->get_id() )->get_date_modified() ),
 				'stock_status' => 'outofstock',
 			)
 		);

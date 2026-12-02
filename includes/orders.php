@@ -252,6 +252,7 @@ function pirkoo_order_set_items( WC_Order $order, array $params, $by ) {
 	}
 	foreach ( $products as $step ) {
 		list( $product, $quantity ) = $step;
+
 		$id   = $order->add_product( $product, $quantity );
 		$item = $id ? $order->get_item( $id ) : null;
 		if ( $item instanceof WC_Order_Item_Product ) {
