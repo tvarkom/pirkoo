@@ -102,18 +102,18 @@ class Pirkoo_Backup_Test extends Pirkoo_Test_Case {
 	/**
 	 * An object's plain bytes, read as the app does (internal/backup Decrypt).
 	 *
-	 * @param string $object The encrypted object.
-	 * @param string $name   Its name.
+	 * @param string $data The encrypted object.
+	 * @param string $name Its name.
 	 * @return string
 	 */
-	private function decrypt( $object, $name ) {
-		$this->assertSame( 'PKB1', substr( $object, 0, 4 ) );
+	private function decrypt( $data, $name ) {
+		$this->assertSame( 'PKB1', substr( $data, 0, 4 ) );
 		$at    = 4;
 		$plain = '';
 		for ( $n = 0; ; $n++ ) {
-			$size   = unpack( 'N', substr( $object, $at, 4 ) )[1];
-			$nonce  = substr( $object, $at + 4, 24 );
-			$cipher = substr( $object, $at + 28, $size );
+			$size   = unpack( 'N', substr( $data, $at, 4 ) )[1];
+			$nonce  = substr( $data, $at + 4, 24 );
+			$cipher = substr( $data, $at + 28, $size );
 			$at    += 28 + $size;
 			$frame  = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt( $cipher, $name . ':' . $n, $nonce, $this->key );
 			$last   = false;
@@ -124,7 +124,7 @@ class Pirkoo_Backup_Test extends Pirkoo_Test_Case {
 			$this->assertNotFalse( $frame, "frame $n of $name" );
 			$plain .= $frame;
 			if ( $last ) {
-				$this->assertSame( strlen( $object ), $at, 'nothing after the last frame' );
+				$this->assertSame( strlen( $data ), $at, 'nothing after the last frame' );
 				return $plain;
 			}
 		}
@@ -159,14 +159,23 @@ class Pirkoo_Backup_Test extends Pirkoo_Test_Case {
 		update_option( 'pirkoo_test_kept', "it's 100% kept" );
 		$post = self::factory()->post->create( array( 'post_title' => 'Backed up' ) );
 		pirkoo_backup_start( 7 );
-		for ( $i = 0; $i < 200 && false !== get_option( PIRKOO_BACKUP_JOB ); $i++ ) {
+		for ( $i = 0; $i < 200; $i++ ) {
+			if ( false === get_option( PIRKOO_BACKUP_JOB ) ) {
+				break;
+			}
 			pirkoo_backup_step( 7 );
 		}
 		$this->assertFalse( get_option( PIRKOO_BACKUP_JOB ), 'the job ended' );
 		$end = end( $this->told );
 		$this->assertSame( 'done', $end['call'] );
 		$this->assertTrue( $end['ok'] );
-		$this->assertCount( count( $this->bucket ), array_filter( $this->told, function ( $t ) { return 'uploaded' === $t['call']; } ) );
+		$uploaded = array_filter(
+			$this->told,
+			function ( $t ) {
+				return 'uploaded' === $t['call'];
+			}
+		);
+		$this->assertCount( count( $this->bucket ), $uploaded );
 
 		$options = gzdecode( $this->decrypt( $this->bucket[ 'db/' . $wpdb->options . '.0.sql.gz' ], 'db/' . $wpdb->options . '.0.sql.gz' ) );
 		$this->assertStringContainsString( 'CREATE TABLE', $options );

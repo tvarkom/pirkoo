@@ -20,6 +20,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- a backup reads every table of the site as it is, uncached.
+
 const PIRKOO_BACKUP_JOB   = 'pirkoo_backup_job';
 const PIRKOO_BACKUP_HOOK  = 'pirkoo_backup_step';
 const PIRKOO_BACKUP_STEP  = 15;
@@ -234,6 +236,7 @@ function pirkoo_backup_encrypt( $plain, $key, $name ) {
  */
 function pirkoo_backup_upload( array &$job, $name, $plain, $key ) {
 	$body = pirkoo_backup_encrypt( (string) gzencode( $plain, 6 ), $key, $name );
+
 	list( $status, $answer ) = pirkoo_backup_post(
 		'/api/stores/backup/upload',
 		array(
@@ -256,6 +259,7 @@ function pirkoo_backup_upload( array &$job, $name, $plain, $key ) {
 	if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
 		return false;
 	}
+
 	list( $status ) = pirkoo_backup_post(
 		'/api/stores/backup/uploaded',
 		array(
@@ -265,6 +269,7 @@ function pirkoo_backup_upload( array &$job, $name, $plain, $key ) {
 			'sha256' => hash( 'sha256', $body ),
 		)
 	);
+
 	$job['bytes'] += strlen( $body );
 	return 200 === $status;
 }
@@ -318,7 +323,8 @@ function pirkoo_backup_step( $id ) {
 	$started = microtime( true );
 	$sql     = '';
 	$saved   = $job; // Where this step started: a failed upload starts again from here.
-	while ( $job['table'] < count( $job['tables'] ) && microtime( true ) - $started < PIRKOO_BACKUP_STEP && strlen( $sql ) < PIRKOO_BACKUP_CHUNK ) {
+	$tables  = count( $job['tables'] );
+	while ( $job['table'] < $tables && microtime( true ) - $started < PIRKOO_BACKUP_STEP ) {
 		$done = pirkoo_backup_rows( $job, $sql );
 		if ( $done ) {
 			$name = 'db/' . $job['tables'][ $job['table'] ] . '.' . $job['part'] . '.sql.gz';
@@ -330,6 +336,8 @@ function pirkoo_backup_step( $id ) {
 			++$job['table'];
 			$job['after'] = null;
 			$job['part']  = 0;
+		} elseif ( strlen( $sql ) >= PIRKOO_BACKUP_CHUNK ) {
+			break;
 		}
 	}
 	if ( '' !== $sql ) {
