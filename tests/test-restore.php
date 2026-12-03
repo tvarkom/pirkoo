@@ -212,6 +212,7 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 		global $wpdb;
 		$sql = "DROP TABLE IF EXISTS `{$wpdb->posts}`;\nCREATE TABLE `{$wpdb->posts}` (\n  `ID` bigint(20) unsigned NOT NULL,\n  `post_title` text,\n  PRIMARY KEY (`ID`)\n);\n"
 			. "INSERT INTO `{$wpdb->posts}` (`ID`, `post_title`) VALUES\n('1', 'a;'),\n('2', 'b');\nDELETE FROM `{$wpdb->posts}`;\nINSERT INTO `{$wpdb->options}` (`option_name`) VALUES\n('x');\n";
+
 		$live = (int) $wpdb->get_var( "SELECT count(*) FROM {$wpdb->posts}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$this->assertTrue( pirkoo_restore_import( $sql, array( 'posts' ) ) );
 		$this->assertSame( '2', $wpdb->get_var( 'SELECT count(*) FROM pirkoo_restore_posts' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
