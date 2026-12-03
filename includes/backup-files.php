@@ -289,24 +289,7 @@ function pirkoo_files_step( array &$job, $key, $started ) {
 	$refs    = array();
 	$pack    = '';
 	$waiting = array(); // Lines whose files are in $pack, by index in $lines.
-	$flush   = static function () use ( &$job, &$pack, &$waiting, &$lines, &$refs, $key ) {
-		if ( '' === $pack ) {
-			return true;
-		}
-		$id = pirkoo_files_put_blob( $job, $pack, $key );
-		if ( false === $id ) {
-			return false;
-		}
-		foreach ( $waiting as $i ) {
-			$lines[ $i ]['c'][0][0] = $id;
-		}
-		$refs[ $id ] = true;
-		$pack        = '';
-		$waiting     = array();
-		return true;
-	};
-
-	$done = true;
+	$done    = true;
 	foreach ( pirkoo_files_walk( pirkoo_files_roots(), (string) $job['cursor'] ) as $file ) {
 		list( $name, $path, $size, $mtime ) = $file;
 		if ( microtime( true ) - $started >= PIRKOO_BACKUP_STEP ) {
@@ -341,7 +324,7 @@ function pirkoo_files_step( array &$job, $key, $started ) {
 				$job['seen'] += $size;
 				++$job['files'];
 				$job['cursor'] = $name;
-				if ( strlen( $pack ) >= PIRKOO_FILES_PACK && ! $flush() ) {
+				if ( strlen( $pack ) >= PIRKOO_FILES_PACK && ! pirkoo_files_flush( $job, $pack, $waiting, $lines, $refs, $key ) ) {
 					return 'An upload failed.';
 				}
 				continue;
@@ -374,7 +357,7 @@ function pirkoo_files_step( array &$job, $key, $started ) {
 		$job['cursor'] = $name;
 		++$job['files'];
 	}
-	if ( ! $flush() ) {
+	if ( ! pirkoo_files_flush( $job, $pack, $waiting, $lines, $refs, $key ) ) {
 		return 'An upload failed.';
 	}
 	if ( array() !== $lines ) {
@@ -400,6 +383,34 @@ function pirkoo_files_step( array &$job, $key, $started ) {
 		}
 	}
 	return $done || ! empty( $job['too_big'] ) ? 'done' : 'more';
+}
+
+/**
+ * Uploads the pack (the small files read so far) as a blob, and points their lines at it.
+ *
+ * @param array<string, mixed>             $job     The job.
+ * @param string                           $pack    The pack (emptied).
+ * @param int[]                            $waiting The lines in the pack (emptied).
+ * @param array<int, array<string, mixed>> $lines   The step's manifest lines.
+ * @param array<string, bool>              $refs    The blobs the lines name.
+ * @param string                           $key     The store's key.
+ * @return bool
+ */
+function pirkoo_files_flush( array &$job, &$pack, array &$waiting, array &$lines, array &$refs, $key ) {
+	if ( '' === $pack ) {
+		return true;
+	}
+	$id = pirkoo_files_put_blob( $job, $pack, $key );
+	if ( false === $id ) {
+		return false;
+	}
+	foreach ( $waiting as $i ) {
+		$lines[ $i ]['c'][0][0] = $id;
+	}
+	$refs[ $id ] = true;
+	$pack        = '';
+	$waiting     = array();
+	return true;
 }
 
 /**
