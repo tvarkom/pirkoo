@@ -4,7 +4,7 @@ Tags: woocommerce, multi-store, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.13.0
+Stable tag: 0.14.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,7 +30,7 @@ Pirkoo is a Multi-Store WooCommerce Manager, made for store owners and for the a
 * ✅ Known vulnerabilities and PHP errors
 * ✅ Orders, refunds, customers and coupons, with order and stock changes
 * ✅ Product, category and stock reports
-* ✅ Nightly database backups, encrypted, kept 30 days
+* ✅ Nightly database backups, encrypted, kept 30 days, and a restore of deleted orders, coupons and customers
 * ✅ Teams with roles, for agencies and their clients
 * ✅ In English and Brazilian Portuguese
 * 💥 14-day free trial, no credit card required (see the FAQ)
@@ -123,6 +123,10 @@ Once connected, app.pirkoo.com sends requests signed with a secret shared only w
 
 **Menus** (from 0.11): when the agency's team or client changes a menu in Pirkoo, the plugin changes the site's classic WordPress menus (Appearance → Menus): their items' titles, order and nesting, removing items, and adding links to existing pages, products, product categories or a web address. It never creates or changes pages. app.pirkoo.com sends the menu's items; the plugin answers the menus' names, items, where they're shown, and the titles and addresses of pages, products and categories found by a search.
 
+**Backups** (from 0.13): every night, and when an Owner or Admin asks, the plugin exports the store's WordPress database, compresses and encrypts it on the store with a key app.pirkoo.com keeps for the store, and uploads it straight to Pirkoo's storage in the EU (Hetzner), through upload addresses app.pirkoo.com gives it for each file. Pirkoo keeps each backup 30 days.
+
+**Restore** (from 0.14): when an Owner or Admin asks to restore store data from a backup, the plugin downloads that backup's database files from Pirkoo's storage through addresses app.pirkoo.com gives it, decrypts them on the store into temporary tables, and sends app.pirkoo.com only how many orders, refunds, coupons and customers are missing and how many products' stock differs. Nothing changes until someone confirms in Pirkoo; then the plugin adds back the missing records, never replacing one the store still has, puts stock back only if asked, sends the counts of what it added, and deletes the temporary tables.
+
 In relay mode (only for a store whose firewall blocks Pirkoo, and only if an administrator accepts it), the plugin fetches the same requests from app.pirkoo.com and sends back the same answers, every 5 minutes.
 
 Without the plugin, app.pirkoo.com checks your home page every 5 minutes, reads up to 200 of your public pages once a week for broken links, and once a day sends only your home page's address to Google PageSpeed Insights (terms: https://developers.google.com/terms, privacy: https://policies.google.com/privacy). Vulnerabilities come from Wordfence Intelligence's public list (https://www.wordfence.com/threat-intel/); nothing about your store is sent to Wordfence.
@@ -172,6 +176,11 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
 == Changelog ==
+
+= 0.14.0 =
+* Restore store data: from a backup in app.pirkoo.com, an Owner or Admin can add back the orders (with their items, notes and refunds), coupons and customers deleted since the backup. Pirkoo first shows what would come back; nothing changes until someone confirms. Records the store still has are never changed, and stock is put back only when asked.
+* Relay mode: backups and restores asked for through relay now start (the answer was misread, and steps weren't scheduled when the app's poke arrived).
+* This readme describes what backups and restores send.
 
 = 0.13.0 =
 * Backups: every night Pirkoo backs up the store's WordPress database, encrypted on the store with the store's own key, straight to Pirkoo's storage in the EU, and keeps each backup 30 days. The agency's Owners and Admins can start a backup and download a backup's database from app.pirkoo.com. The backup runs in short steps through Action Scheduler (part of WooCommerce), so it works on hosts with short PHP time limits.
