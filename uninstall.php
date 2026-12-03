@@ -25,9 +25,18 @@ delete_option( 'pirkoo_funnel_since' );
 delete_option( 'pirkoo_backup_job' );
 if ( function_exists( 'as_unschedule_all_actions' ) ) {
 	as_unschedule_all_actions( 'pirkoo_backup_step' );
+	as_unschedule_all_actions( 'pirkoo_restore_step' );
 }
+// A restore in progress: its job and temporary tables go.
+delete_option( 'pirkoo_restore_job' );
 delete_transient( 'pirkoo_profile_token' );
 delete_transient( 'pirkoo_profile_result' );
 global $wpdb;
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- removes the plugin's own counter table on uninstall.
 $wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'pirkoo_funnel' ) );
+// A restore's temporary tables, if one was left half-way.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- lists the plugin's own temporary tables.
+foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( 'pirkoo_restore_' ) . '%' ) ) as $pirkoo_table ) {
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- drops the plugin's own temporary tables on uninstall.
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', (string) $pirkoo_table ) );
+}
