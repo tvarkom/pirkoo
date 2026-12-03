@@ -305,6 +305,7 @@ function pirkoo_files_step( array &$job, $key, $started ) {
 		$waiting     = array();
 		return true;
 	};
+
 	$done = true;
 	foreach ( pirkoo_files_walk( pirkoo_files_roots(), (string) $job['cursor'] ) as $file ) {
 		list( $name, $path, $size, $mtime ) = $file;
@@ -326,7 +327,7 @@ function pirkoo_files_step( array &$job, $key, $started ) {
 			's' => $size,
 			'm' => $mtime,
 		);
-		$prev = pirkoo_files_prev_find( $name, $size, $mtime );
+		$prev  = pirkoo_files_prev_find( $name, $size, $mtime );
 		if ( null === $prev && $size <= PIRKOO_FILES_SMALL ) {
 			$data = (string) file_get_contents( $path );
 			$h    = hash_hmac( 'sha256', $data, $key );
