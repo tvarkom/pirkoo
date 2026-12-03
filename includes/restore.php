@@ -7,7 +7,8 @@
  *
  * Part "data" adds back only what's missing: orders, refunds, coupons and customers the backup has
  * whose IDs the site doesn't use any more. Existing records are never overwritten. Putting stock
- * levels back is a separate choice, off by default.
+ * levels back is a separate choice, off by default. Parts "setup" and "content" are in
+ * includes/restore-site.php.
  *
  * @package Pirkoo
  */
@@ -51,6 +52,22 @@ function pirkoo_restore_data_tables() {
 }
 
 /**
+ * The tables a part needs, without the site's prefix.
+ *
+ * @param string $part The part: data, setup or content.
+ * @return string[]
+ */
+function pirkoo_restore_tables( $part ) {
+	if ( 'setup' === $part ) {
+		return pirkoo_restore_setup_tables();
+	}
+	if ( 'content' === $part ) {
+		return pirkoo_restore_content_tables();
+	}
+	return pirkoo_restore_data_tables();
+}
+
+/**
  * The temporary table holding a table's rows from the backup.
  *
  * @param string $name The table without the site's prefix, e.g. "posts".
@@ -81,14 +98,16 @@ function pirkoo_restore_has( $table ) {
  */
 function pirkoo_restore_drop() {
 	global $wpdb;
-	foreach ( array_merge( pirkoo_restore_data_tables(), array( 'ids' ) ) as $name ) {
+	$names = array_merge( pirkoo_restore_data_tables(), pirkoo_restore_setup_tables(), pirkoo_restore_content_tables(), array( 'ids', 'fp', 'fplive' ) );
+	foreach ( array_unique( $names ) as $name ) {
 		$wpdb->query( 'DROP TABLE IF EXISTS `' . pirkoo_restore_tmp( $name ) . '`' );
 	}
 }
 
 /**
  * REST actions of /pirkoo/v1/backup for restores: restore_prepare {"restore_id", "part"},
- * restore_apply {"restore_id", "stock"}, restore_cancel {"restore_id"}.
+ * restore_apply {"restore_id", "stock"} (data) or {"restore_id", "all"} or {"restore_id", "items"}
+ * (setup, content), restore_cancel {"restore_id"}.
  *
  * @param array<string, mixed> $params The request.
  * @return WP_REST_Response|WP_Error
@@ -101,7 +120,7 @@ function pirkoo_restore_action( array $params ) {
 	$job = get_option( PIRKOO_RESTORE_JOB );
 	switch ( $params['action'] ) {
 		case 'restore_prepare':
-			if ( ! isset( $params['part'] ) || 'data' !== $params['part'] ) {
+			if ( ! isset( $params['part'] ) || ! in_array( $params['part'], array( 'data', 'setup', 'content' ), true ) ) {
 				return new WP_Error( 'pirkoo_invalid_backup', 'Unknown part.', array( 'status' => 400 ) );
 			}
 			pirkoo_restore_drop();
@@ -109,10 +128,12 @@ function pirkoo_restore_action( array $params ) {
 				PIRKOO_RESTORE_JOB,
 				array(
 					'id'    => $id,
-					'part'  => 'data',
+					'part'  => $params['part'],
 					'phase' => 'download',
 					'done'  => array(),
 					'stock' => false,
+					'all'   => false,
+					'items' => array(),
 					'fails' => 0,
 				),
 				false
@@ -125,6 +146,8 @@ function pirkoo_restore_action( array $params ) {
 			}
 			$job['phase'] = 'apply';
 			$job['stock'] = ! empty( $params['stock'] );
+			$job['all']   = ! empty( $params['all'] );
+			$job['items'] = isset( $params['items'] ) && is_array( $params['items'] ) ? array_values( array_filter( $params['items'], 'is_string' ) ) : array();
 			update_option( PIRKOO_RESTORE_JOB, $job, false );
 			as_enqueue_async_action( PIRKOO_RESTORE_HOOK, array( $id ), 'pirkoo' );
 			return new WP_REST_Response( array( 'started' => true ), 200 );
@@ -409,7 +432,16 @@ function pirkoo_restore_step( $id ) {
 		return;
 	}
 	if ( 'apply' === $job['phase'] ) {
-		$counts = pirkoo_restore_apply_data( (bool) $job['stock'] );
+		$part = isset( $job['part'] ) ? $job['part'] : 'data';
+		$all  = ! empty( $job['all'] );
+		$keys = isset( $job['items'] ) && is_array( $job['items'] ) ? $job['items'] : array();
+		if ( 'setup' === $part ) {
+			$counts = pirkoo_restore_apply_setup( $all, $keys );
+		} elseif ( 'content' === $part ) {
+			$counts = pirkoo_restore_apply_content( $all, $keys );
+		} else {
+			$counts = pirkoo_restore_apply_data( (bool) $job['stock'] );
+		}
 		delete_option( PIRKOO_RESTORE_JOB );
 		pirkoo_restore_drop();
 		pirkoo_backup_post(
@@ -436,7 +468,7 @@ function pirkoo_restore_step( $id ) {
 		pirkoo_restore_retry( $job, 'The app couldn\'t be reached.' );
 		return;
 	}
-	$tables  = pirkoo_restore_data_tables();
+	$tables  = pirkoo_restore_tables( isset( $job['part'] ) ? $job['part'] : 'data' );
 	$started = microtime( true );
 	foreach ( $answer['objects'] as $object ) {
 		if ( ! is_array( $object ) || ! isset( $object['name'], $object['url'] ) || ! is_string( $object['name'] ) || ! is_string( $object['url'] ) ) {
@@ -489,14 +521,23 @@ function pirkoo_restore_step( $id ) {
 		as_enqueue_async_action( PIRKOO_RESTORE_HOOK, array( (int) $job['id'] ), 'pirkoo' );
 		return;
 	}
-	pirkoo_restore_find();
+	$part = isset( $job['part'] ) ? $job['part'] : 'data';
+	if ( 'setup' === $part ) {
+		$preview = array( 'items' => pirkoo_restore_setup_items() );
+	} elseif ( 'content' === $part ) {
+		$preview = pirkoo_restore_content_preview( pirkoo_restore_content_find() );
+	} else {
+		pirkoo_restore_find();
+		$preview = pirkoo_restore_preview();
+	}
 	$job['phase'] = 'ready';
 	update_option( PIRKOO_RESTORE_JOB, $job, false );
 	pirkoo_backup_post(
 		'/api/stores/backup/restore/preview',
 		array(
 			'restore' => $job['id'],
-			'preview' => pirkoo_restore_preview(),
+			'part'    => $part,
+			'preview' => $preview,
 		)
 	);
 }

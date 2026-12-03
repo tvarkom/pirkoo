@@ -1,6 +1,7 @@
 <?php
 /**
- * Restores (includes/restore.php): part "data" adds back only what's missing.
+ * Restores (includes/restore.php, includes/restore-site.php): part "data" adds back only what's
+ * missing; parts "setup" and "content" put back what changed, all or some.
  *
  * @package Pirkoo
  */
@@ -185,6 +186,56 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 	}
 
 	/**
+	 * Asks for a restore of a part.
+	 *
+	 * @param int    $id   The restore.
+	 * @param string $part The part.
+	 * @return WP_REST_Response
+	 */
+	private function prepare_part( $id, $part ) {
+		return $this->send(
+			array(
+				'action'     => 'restore_prepare',
+				'restore_id' => $id,
+				'part'       => $part,
+			)
+		);
+	}
+
+	/**
+	 * Confirms a setup or content restore of some items, or all.
+	 *
+	 * @param int      $id    The restore.
+	 * @param string[] $items The items' keys (empty: all).
+	 * @return WP_REST_Response
+	 */
+	private function apply_items( $id, array $items ) {
+		return $this->send(
+			array(
+				'action'     => 'restore_apply',
+				'restore_id' => $id,
+				'all'        => array() === $items,
+				'items'      => $items,
+			)
+		);
+	}
+
+	/**
+	 * The preview the fake app was sent last, its items by key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function preview_items() {
+		$told = end( $this->told );
+		$this->assertSame( 'restore/preview', $told['call'] );
+		$items = array();
+		foreach ( $told['preview']['items'] as $item ) {
+			$items[ $item['key'] ] = $item;
+		}
+		return $items;
+	}
+
+	/**
 	 * Runs the restore's steps until it waits (ready) or ends.
 	 *
 	 * @param int $id The restore.
@@ -319,5 +370,158 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 		$this->run_restore( 6 );
 		wp_cache_flush();
 		$this->assertSame( 20, wc_get_product( $product->get_id() )->get_stock_quantity() );
+	}
+
+	public function test_setup_restore_shows_what_differs_and_puts_back_what_was_picked() {
+		global $wpdb;
+		update_option( 'blogname', 'Before' );
+		update_option( 'woocommerce_currency', 'EUR' );
+		update_option(
+			'woocommerce_fakepay_settings',
+			array(
+				'enabled' => 'yes',
+				'title'   => 'Card',
+				'api_key' => 'sk_live_backup',
+			)
+		);
+		$wpdb->insert(
+			$wpdb->prefix . 'woocommerce_tax_rates',
+			array(
+				'tax_rate_country' => 'DE',
+				'tax_rate'         => '19.0000',
+				'tax_rate_name'    => 'MwSt',
+			)
+		);
+		$this->back_up();
+		update_option( 'blogname', 'After' );
+		update_option( 'woocommerce_currency', 'USD' );
+		update_option(
+			'woocommerce_fakepay_settings',
+			array(
+				'enabled' => 'yes',
+				'title'   => 'Pay by card',
+				'api_key' => 'sk_live_now',
+			)
+		);
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}woocommerce_tax_rates" );
+		update_option( 'pirkoo_restore_test_new', 'kept' );
+
+		$this->prepare_part( 7, 'setup' );
+		$this->run_restore( 7 );
+		$items = $this->preview_items();
+		$this->assertSame( array( array( 'name' => '', 'now' => 'After', 'backup' => 'Before' ) ), $items['option:blogname']['changes'] );
+		$gateway = array_column( $items['option:woocommerce_fakepay_settings']['changes'], null, 'name' );
+		$this->assertSame( 'Card', $gateway['title']['backup'] );
+		$this->assertSame( '•••', $gateway['api_key']['backup'], 'secrets are never sent' );
+		$this->assertStringNotContainsString( 'sk_live', wp_json_encode( $this->told ) );
+		$this->assertArrayHasKey( 'tax', $items );
+		$this->assertArrayNotHasKey( 'option:siteurl', $items );
+		$this->assertArrayNotHasKey( 'option:pirkoo_restore_test_new', $items, 'settings added since are not listed' );
+		$this->assertSame( 'After', get_option( 'blogname' ), 'nothing changes before the confirmation' );
+
+		$this->apply_items( 7, array( 'option:blogname', 'tax' ) );
+		$this->run_restore( 7 );
+		$done = end( $this->told );
+		$this->assertSame( 'restore/done', $done['call'] );
+		$this->assertSame( 2, $done['counts']['settings'] );
+		wp_cache_flush();
+		$this->assertSame( 'Before', get_option( 'blogname' ) );
+		$this->assertSame( 'USD', get_option( 'woocommerce_currency' ), 'only what was picked' );
+		$this->assertSame( '1', $wpdb->get_var( "SELECT count(*) FROM {$wpdb->prefix}woocommerce_tax_rates" ) );
+
+		$this->prepare_part( 8, 'setup' );
+		$this->run_restore( 8 );
+		$this->apply_items( 8, array() );
+		$this->run_restore( 8 );
+		wp_cache_flush();
+		$this->assertSame( 'EUR', get_option( 'woocommerce_currency' ) );
+		$this->assertSame( 'sk_live_backup', get_option( 'woocommerce_fakepay_settings' )['api_key'] );
+		$this->assertSame( 'kept', get_option( 'pirkoo_restore_test_new' ) );
+	}
+
+	public function test_content_restore_puts_back_one_item_or_all_and_keeps_new_ones() {
+		$page    = self::factory()->post->create(
+			array(
+				'post_type'  => 'page',
+				'post_title' => 'About',
+			)
+		);
+		$term    = wp_insert_term( 'Hats', 'product_cat' );
+		$product = new WC_Product_Simple();
+		$product->set_name( 'Bowler' );
+		$product->set_regular_price( '30' );
+		$product->set_sku( 'BOWL' );
+		$product->set_category_ids( array( $term['term_id'] ) );
+		$product->set_manage_stock( true );
+		$product->set_stock_quantity( 4 );
+		$product->save();
+		$menu = wp_create_nav_menu( 'Main' );
+		wp_update_nav_menu_item(
+			$menu,
+			0,
+			array(
+				'menu-item-title'  => 'Home',
+				'menu-item-url'    => 'https://example.com/',
+				'menu-item-status' => 'publish',
+			)
+		);
+		$this->back_up();
+
+		wp_update_post(
+			array(
+				'ID'         => $page,
+				'post_title' => 'About us',
+			)
+		);
+		wc_update_product_stock( $product->get_id(), 1, 'set' );
+		wp_delete_post( $product->get_id(), true );
+		wp_delete_term( $term['term_id'], 'product_cat' );
+		$extra = wp_update_nav_menu_item(
+			$menu,
+			0,
+			array(
+				'menu-item-title'  => 'Sale',
+				'menu-item-url'    => 'https://example.com/sale',
+				'menu-item-status' => 'publish',
+			)
+		);
+		$new   = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		$tt    = (int) $term['term_taxonomy_id'];
+		$mtt   = (int) wp_get_nav_menu_object( $menu )->term_taxonomy_id;
+
+		$this->prepare_part( 9, 'content' );
+		$this->run_restore( 9 );
+		$items   = $this->preview_items();
+		$preview = end( $this->told )['preview'];
+		$this->assertSame( 'changed', $items[ 'post:' . $page ]['state'] );
+		$this->assertSame( 'deleted', $items[ 'post:' . $product->get_id() ]['state'] );
+		$this->assertSame( 'product', $items[ 'post:' . $product->get_id() ]['type'] );
+		$this->assertSame( 'deleted', $items[ 'term:' . $tt ]['state'] );
+		$this->assertSame( 'changed', $items[ 'menu:' . $mtt ]['state'] );
+		$this->assertSame( 1, $preview['created'] );
+		$this->assertArrayNotHasKey( 'post:' . $new, $items );
+
+		$this->apply_items( 9, array( 'post:' . $product->get_id() ) );
+		$this->run_restore( 9 );
+		$this->assertSame( 1, end( $this->told )['counts']['items'] );
+		wp_cache_flush();
+		$back = wc_get_product( $product->get_id() );
+		$this->assertInstanceOf( WC_Product::class, $back );
+		$this->assertSame( 'BOWL', $back->get_sku() );
+		$this->assertSame( 4, $back->get_stock_quantity(), 'a lost product comes back whole' );
+		$this->assertSame( (string) $product->get_id(), (string) wc_get_product_id_by_sku( 'BOWL' ), 'its lookup row is back' );
+		$this->assertSame( 'About us', get_post( $page )->post_title, 'only what was picked' );
+		$this->assertTrue( term_exists( 'Hats', 'product_cat' ) > 0, 'the term it uses comes back with it' );
+
+		$this->prepare_part( 10, 'content' );
+		$this->run_restore( 10 );
+		$this->apply_items( 10, array() );
+		$this->run_restore( 10 );
+		wp_cache_flush();
+		$this->assertSame( 'About', get_post( $page )->post_title );
+		$this->assertNull( get_post( $extra ), 'the menu is as it was' );
+		$this->assertCount( 1, wp_get_nav_menu_items( $menu ) );
+		$this->assertInstanceOf( WP_Post::class, get_post( $new ), 'content created since is kept' );
+		$this->assertFalse( pirkoo_restore_has( 'pirkoo_restore_fp' ), 'temporary tables dropped' );
 	}
 }
