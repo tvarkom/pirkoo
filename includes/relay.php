@@ -241,6 +241,7 @@ function pirkoo_relay_run( array $task ) {
 		'/menus'       => 'pirkoo_rest_menus',
 		'/order'       => 'pirkoo_rest_order',
 		'/stock'       => 'pirkoo_rest_stock',
+		'/record'      => 'pirkoo_rest_record',
 		'/backup'      => 'pirkoo_rest_backup',
 	);
 	$route  = isset( $task['route'] ) && is_string( $task['route'] ) ? $task['route'] : '';
