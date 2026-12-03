@@ -1,7 +1,8 @@
 <?php
 /**
- * Restores (includes/restore.php, includes/restore-site.php): part "data" adds back only what's
- * missing; parts "setup" and "content" put back what changed, all or some.
+ * Restores (includes/restore.php, includes/restore-site.php, includes/restore-full.php): part
+ * "data" adds back only what's missing; parts "setup" and "content" put back what changed, all or
+ * some; part "site" swaps every table in and writes the files that differ.
  *
  * @package Pirkoo
  */
@@ -87,6 +88,16 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 					$answer = array(
 						'key'     => base64_encode( $this->key ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 						'objects' => $objects,
+					);
+					break;
+				case 'restore/blobs':
+					$urls = array();
+					foreach ( $body['blobs'] as $blob ) {
+						$urls[ $blob ] = 'https://app.pirkoo.com/bucket/blobs/' . $blob;
+					}
+					$answer = array(
+						'key'  => base64_encode( $this->key ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+						'urls' => $urls,
 					);
 					break;
 				case 'upload':
@@ -524,5 +535,215 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 		$this->assertCount( 1, wp_get_nav_menu_items( $menu ) );
 		$this->assertInstanceOf( WP_Post::class, get_post( $new ), 'content created since is kept' );
 		$this->assertFalse( pirkoo_restore_has( 'pirkoo_restore_fp' ), 'temporary tables dropped' );
+	}
+
+	/**
+	 * Puts an object in the fake bucket as the backup would.
+	 *
+	 * @param string $name  The object's name.
+	 * @param string $plain Its contents.
+	 * @return void
+	 */
+	private function put( $name, $plain ) {
+		$job = array(
+			'id'    => 1,
+			'bytes' => 0,
+		);
+		$this->assertTrue( pirkoo_backup_upload( $job, $name, $plain, $this->key ) );
+	}
+
+	/**
+	 * A table's dump as the backup writes it.
+	 *
+	 * @param string $table  The table.
+	 * @param string $create Its columns.
+	 * @param string $values Its rows.
+	 * @return string
+	 */
+	private function dump( $table, $create, $values ) {
+		return "DROP TABLE IF EXISTS `{$table}`;\nCREATE TABLE `{$table}` ({$create});\nINSERT INTO `{$table}` VALUES\n{$values};\n";
+	}
+
+	public function test_full_restore_swaps_the_tables_in_and_writes_the_files_that_differ() {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.WP.AlternativeFunctions -- the test's own tables and files.
+		$dir    = get_temp_dir() . 'pirkoo-full-' . wp_generate_password( 8, false );
+		$own    = 'wp-content/plugins/' . basename( dirname( PIRKOO_FILE ) );
+		$roots  = function () use ( $dir ) {
+			return array(
+				'wp-config.php' => $dir . '/wp-config.php',
+				'wp-content'    => $dir . '/wp-content',
+			);
+		};
+		$prefix = function () {
+			return 'pkt_';
+		};
+		add_filter( 'pirkoo_backup_file_roots', $roots );
+		add_filter( 'pirkoo_restore_site_prefix', $prefix );
+		// RENAME TABLE doesn't see temporary tables: this test's tables are real ones (each CREATE
+		// commits the test's transaction so far; the end puts back what it changed).
+		remove_filter( 'query', array( $this, '_create_temporary_tables' ) );
+		remove_filter( 'query', array( $this, '_drop_temporary_tables' ) );
+		try {
+			$this->full_restore( $dir, $own );
+		} finally {
+			foreach ( array( 'pkt_options', 'pkt_things', 'pkt_extra', 'pkt_actionscheduler_actions' ) as $table ) {
+				$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
+			}
+			pirkoo_full_drop( array( 'options', 'things' ) );
+			delete_option( PIRKOO_RESTORE_JOB );
+			delete_option( PIRKOO_OPTION );
+			$wpdb->query( 'COMMIT' );
+			add_filter( 'query', array( $this, '_create_temporary_tables' ) );
+			add_filter( 'query', array( $this, '_drop_temporary_tables' ) );
+			remove_filter( 'pirkoo_backup_file_roots', $roots );
+			remove_filter( 'pirkoo_restore_site_prefix', $prefix );
+			if ( is_dir( $dir ) ) {
+				$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
+				foreach ( $it as $f ) {
+					$f->isDir() ? rmdir( $f->getPathname() ) : unlink( $f->getPathname() );
+				}
+				rmdir( $dir );
+			}
+		}
+		// phpcs:enable
+	}
+
+	/**
+	 * The full restore test's body, on real tables pkt_* and files in $dir.
+	 *
+	 * @param string $dir The site's folder for the test.
+	 * @param string $own Pirkoo's own folder, by its name in the backup.
+	 * @return void
+	 */
+	private function full_restore( $dir, $own ) {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.WP.AlternativeFunctions, WordPress.DB.DirectDatabaseQuery.SchemaChange -- the test's own tables and files.
+
+		$options = 'option_id bigint unsigned NOT NULL AUTO_INCREMENT, option_name varchar(191) NOT NULL, option_value longtext NOT NULL, autoload varchar(20) NOT NULL DEFAULT \'yes\', PRIMARY KEY (option_id), UNIQUE KEY option_name (option_name)';
+		$active  = serialize( array( 'woocommerce/woocommerce.php' ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize
+		$wpdb->query( "CREATE TABLE pkt_options ({$options})" );
+		$wpdb->query( $wpdb->prepare( "INSERT INTO pkt_options (option_name, option_value) VALUES ('siteurl', 'https://live.example'), ('blogname', 'Live'), ('pirkoo', 'live-settings'), ('active_plugins', %s)", $active ) );
+		$wpdb->query( 'CREATE TABLE pkt_things (id int NOT NULL, v text, PRIMARY KEY (id))' );
+		$wpdb->query( "INSERT INTO pkt_things VALUES (1, 'changed'), (3, 'new since')" );
+		$wpdb->query( 'CREATE TABLE pkt_extra (id int NOT NULL)' );
+		$wpdb->query( 'CREATE TABLE pkt_actionscheduler_actions (id int NOT NULL)' );
+		$wpdb->query( 'INSERT INTO pkt_actionscheduler_actions VALUES (7)' );
+
+		$this->put( 'db/pkt_options.0.sql.gz', $this->dump( 'pkt_options', $options, $wpdb->prepare( "('1', 'siteurl', 'https://old.example', 'yes'),\n('2', 'blogname', 'Backup', 'yes'),\n('3', 'pirkoo', 'old-settings', 'yes'),\n('4', 'active_plugins', %s, 'yes')", $active ) ) );
+		$this->put( 'db/pkt_things.0.sql.gz', $this->dump( 'pkt_things', 'id int NOT NULL, v text, PRIMARY KEY (id)', "('1', 'a'),\n('2', 'b')" ) );
+		$this->put( 'db/pkt_actionscheduler_actions.0.sql.gz', $this->dump( 'pkt_actionscheduler_actions', 'id int NOT NULL', "('99')" ) );
+
+		wp_mkdir_p( $dir . '/' . $own );
+		file_put_contents( $dir . '/wp-content/a.txt', 'old' );
+		file_put_contents( $dir . '/wp-content/same.txt', 'same' );
+		touch( $dir . '/wp-content/same.txt', 1600000000 );
+		file_put_contents( $dir . '/wp-content/added.txt', 'added since' );
+		file_put_contents( $dir . '/wp-config.php', 'live config' );
+		file_put_contents( $dir . '/' . $own . '/x.php', 'live plugin' );
+
+		$pack  = 'helloworldsameold configold plugin'; // a.txt, sub/b.txt, same.txt, wp-config.php, x.php.
+		$blobs = array(
+			'pack' => str_repeat( 'a1', 32 ),
+			'abc'  => str_repeat( 'b2', 32 ),
+			'def'  => str_repeat( 'c3', 32 ),
+		);
+		$this->put( 'blobs/' . $blobs['pack'], $pack );
+		$this->put( 'blobs/' . $blobs['abc'], 'abc' );
+		$this->put( 'blobs/' . $blobs['def'], 'def' );
+		$file  = function ( $p, $content, $m, array $c ) {
+			return wp_json_encode(
+				array(
+					'p' => $p,
+					's' => strlen( $content ),
+					'm' => $m,
+					'h' => hash_hmac( 'sha256', $content, $this->key ),
+					'c' => $c,
+				)
+			) . "\n";
+		};
+		$p     = $blobs['pack'];
+		$lines = $file( 'wp-config.php', 'old config', 1700000000, array( array( $p, 14, 10 ) ) )
+			. $file( 'wp-content/a.txt', 'hello', 1700000000, array( array( $p, 0, 5 ) ) )
+			. $file( 'wp-content/big.bin', 'abcdef', 1700000000, array( array( $blobs['abc'], 0, 3 ), array( $blobs['def'], 0, 3 ) ) )
+			. $file( $own . '/x.php', 'old plugin', 1700000000, array( array( $p, 24, 10 ) ) )
+			. $file( 'wp-content/same.txt', 'same', 1600000000, array( array( $p, 10, 4 ) ) )
+			. $file( 'wp-content/sub/b.txt', 'world', 1700000000, array( array( $p, 5, 5 ) ) );
+		$this->put( 'files/manifest.0.json.gz', $lines );
+
+		$this->assertSame( 200, $this->prepare_part( 9, 'site' )->get_status() );
+		$this->run_restore( 9 );
+		$told = end( $this->told );
+		$this->assertSame( 'restore/preview', $told['call'] );
+		$this->assertSame(
+			array(
+				'tables' => 2,
+				'files'  => 6,
+				'write'  => 3,
+			),
+			$told['preview'],
+			'options and things (not Action Scheduler); a.txt, big.bin and sub/b.txt differ'
+		);
+		$this->assertSame( 'Live', $wpdb->get_var( "SELECT option_value FROM pkt_options WHERE option_name = 'blogname'" ), 'nothing changes before the confirmation' );
+
+		$this->assertSame(
+			200,
+			$this->send(
+				array(
+					'action'     => 'restore_apply',
+					'restore_id' => 9,
+				)
+			)->get_status()
+		);
+		$this->run_restore( 9 );
+		$this->assertFalse( get_option( PIRKOO_RESTORE_JOB ), 'the restore ended' );
+		$told = end( $this->told );
+		$this->assertSame( 'restore/done', $told['call'] );
+		$this->assertTrue( $told['ok'], isset( $told['error'] ) ? $told['error'] : '' );
+		$this->assertSame(
+			array(
+				'tables'  => 2,
+				'written' => 3,
+			),
+			$told['counts']
+		);
+
+		$option = function ( $name ) use ( $wpdb ) {
+			return $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM pkt_options WHERE option_name = %s', $name ) );
+		};
+		$this->assertSame( 'Backup', $option( 'blogname' ) );
+		$this->assertSame( 'https://live.example', $option( 'siteurl' ), 'the address stays' );
+		$this->assertSame( 'live-settings', $option( 'pirkoo' ), 'Pirkoo\'s connection stays' );
+		$this->assertContains( plugin_basename( PIRKOO_FILE ), maybe_unserialize( $option( 'active_plugins' ) ), 'Pirkoo stays active' );
+		$this->assertSame( array( '1:a', '2:b' ), $wpdb->get_col( "SELECT CONCAT(id, ':', v) FROM pkt_things ORDER BY id" ), 'the table is the backup\'s' );
+		$this->assertTrue( pirkoo_restore_has( 'pkt_extra' ), 'a table added since stays' );
+		$this->assertSame( '7', $wpdb->get_var( 'SELECT id FROM pkt_actionscheduler_actions' ), 'Action Scheduler stays live' );
+		$this->assertFalse( pirkoo_restore_has( 'pirkoo_rs_options' ) );
+		$this->assertFalse( pirkoo_restore_has( 'pirkoo_ro_things' ) );
+		$this->assertFalse( pirkoo_restore_has( PIRKOO_FULL_FILES ) );
+
+		$this->assertSame( 'hello', file_get_contents( $dir . '/wp-content/a.txt' ) );
+		$this->assertSame( 1700000000, filemtime( $dir . '/wp-content/a.txt' ) );
+		$this->assertSame( 'world', file_get_contents( $dir . '/wp-content/sub/b.txt' ) );
+		$this->assertSame( 'abcdef', file_get_contents( $dir . '/wp-content/big.bin' ) );
+		$this->assertSame( 'same', file_get_contents( $dir . '/wp-content/same.txt' ) );
+		$this->assertSame( 'added since', file_get_contents( $dir . '/wp-content/added.txt' ), 'a file added since stays' );
+		$this->assertSame( 'live config', file_get_contents( $dir . '/wp-config.php' ), 'wp-config.php is never written' );
+		$this->assertSame( 'live plugin', file_get_contents( $dir . '/' . $own . '/x.php' ), 'Pirkoo\'s own folder is never written' );
+		$this->assertSame( array(), glob( $dir . '/wp-content/*.pirkoo-restore' ) );
+		// phpcs:enable
+	}
+
+	public function test_full_restore_paths_stay_inside_what_backups_cover() {
+		$this->assertNull( pirkoo_full_path( 'wp-content/../wp-config.php' ) );
+		$this->assertNull( pirkoo_full_path( '/etc/passwd' ) );
+		$this->assertNull( pirkoo_full_path( 'wp-content/./x' ) );
+		$this->assertNull( pirkoo_full_path( 'wp-config.php' ) );
+		$this->assertNull( pirkoo_full_path( 'wp-includes/version.php' ) );
+		$this->assertNull( pirkoo_full_path( 'wp-content/plugins/' . basename( dirname( PIRKOO_FILE ) ) . '/pirkoo.php' ) );
+		$this->assertSame( untrailingslashit( WP_CONTENT_DIR ) . '/uploads/a.jpg', pirkoo_full_path( 'wp-content/uploads/a.jpg' ) );
+		$this->assertSame( '', pirkoo_full_table( 'db/' . $GLOBALS['wpdb']->prefix . 'actionscheduler_actions.0.sql.gz' ) );
+		$this->assertSame( 'posts', pirkoo_full_table( 'db/' . $GLOBALS['wpdb']->prefix . 'posts.3.sql.gz' ) );
+		$this->assertSame( '', pirkoo_full_table( 'db/other_posts.0.sql.gz' ) );
 	}
 }

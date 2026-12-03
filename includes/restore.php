@@ -8,7 +8,7 @@
  * Part "data" adds back only what's missing: orders, refunds, coupons and customers the backup has
  * whose IDs the site doesn't use any more. Existing records are never overwritten. Putting stock
  * levels back is a separate choice, off by default. Parts "setup" and "content" are in
- * includes/restore-site.php.
+ * includes/restore-site.php, part "site" (the full site) in includes/restore-full.php.
  *
  * @package Pirkoo
  */
@@ -102,12 +102,14 @@ function pirkoo_restore_drop() {
 	foreach ( array_unique( $names ) as $name ) {
 		$wpdb->query( 'DROP TABLE IF EXISTS `' . pirkoo_restore_tmp( $name ) . '`' );
 	}
+	$job = get_option( PIRKOO_RESTORE_JOB );
+	pirkoo_full_drop( is_array( $job ) && isset( $job['tables'] ) && is_array( $job['tables'] ) ? $job['tables'] : array() );
 }
 
 /**
  * REST actions of /pirkoo/v1/backup for restores: restore_prepare {"restore_id", "part"},
  * restore_apply {"restore_id", "stock"} (data) or {"restore_id", "all"} or {"restore_id", "items"}
- * (setup, content), restore_cancel {"restore_id"}.
+ * (setup, content) or {"restore_id"} (site), restore_cancel {"restore_id"}.
  *
  * @param array<string, mixed> $params The request.
  * @return WP_REST_Response|WP_Error
@@ -120,21 +122,29 @@ function pirkoo_restore_action( array $params ) {
 	$job = get_option( PIRKOO_RESTORE_JOB );
 	switch ( $params['action'] ) {
 		case 'restore_prepare':
-			if ( ! isset( $params['part'] ) || ! in_array( $params['part'], array( 'data', 'setup', 'content' ), true ) ) {
+			if ( ! isset( $params['part'] ) || ! in_array( $params['part'], array( 'data', 'setup', 'content', 'site' ), true ) ) {
 				return new WP_Error( 'pirkoo_invalid_backup', 'Unknown part.', array( 'status' => 400 ) );
 			}
 			pirkoo_restore_drop();
 			update_option(
 				PIRKOO_RESTORE_JOB,
 				array(
-					'id'    => $id,
-					'part'  => $params['part'],
-					'phase' => 'download',
-					'done'  => array(),
-					'stock' => false,
-					'all'   => false,
-					'items' => array(),
-					'fails' => 0,
+					'id'      => $id,
+					'part'    => $params['part'],
+					'phase'   => 'download',
+					'done'    => array(),
+					'stock'   => false,
+					'all'     => false,
+					'items'   => array(),
+					'fails'   => 0,
+					// Part "site": its tables, where the compare or the writing is, its counts.
+					'tables'  => array(),
+					'cursor'  => 0,
+					'files'   => 0,
+					'write'   => 0,
+					'written' => 0,
+					'stage'   => '',
+					'partial' => null,
 				),
 				false
 			);
@@ -204,12 +214,17 @@ function pirkoo_restore_decrypt( $body, $key, $name ) {
  * (DROP TABLE IF EXISTS, CREATE TABLE, INSERT INTO) of a table in $tables, renamed to its
  * temporary table. Returns false when a statement fails.
  *
- * @param string   $sql    The object's SQL.
- * @param string[] $tables The tables to load, without the site's prefix.
+ * @param string      $sql    The object's SQL.
+ * @param string[]    $tables The tables to load, without the site's prefix.
+ * @param string      $tmp    The temporary tables' prefix.
+ * @param string|null $prefix The backup's table prefix (null: the site's).
  * @return bool
  */
-function pirkoo_restore_import( $sql, array $tables ) {
+function pirkoo_restore_import( $sql, array $tables, $tmp = PIRKOO_RESTORE_TMP, $prefix = null ) {
 	global $wpdb;
+	if ( null === $prefix ) {
+		$prefix = $wpdb->prefix;
+	}
 	$statement = '';
 	$offset    = 0;
 	$length    = strlen( $sql );
@@ -230,11 +245,11 @@ function pirkoo_restore_import( $sql, array $tables ) {
 		if ( ! preg_match( '/^(DROP TABLE IF EXISTS|CREATE TABLE|INSERT INTO) `([^`]+)`/', $query, $m ) ) {
 			continue;
 		}
-		$name = substr( $m[2], strlen( $wpdb->prefix ) );
-		if ( 0 !== strpos( $m[2], $wpdb->prefix ) || ! in_array( $name, $tables, true ) ) {
+		$name = substr( $m[2], strlen( $prefix ) );
+		if ( 0 !== strpos( $m[2], $prefix ) || ! in_array( $name, $tables, true ) ) {
 			continue;
 		}
-		$query = $m[1] . ' `' . pirkoo_restore_tmp( $name ) . '`' . substr( $query, strlen( $m[0] ) );
+		$query = $m[1] . ' `' . $tmp . $name . '`' . substr( $query, strlen( $m[0] ) );
 		if ( false === $wpdb->query( $query ) ) {
 			return false;
 		}
@@ -429,6 +444,10 @@ function pirkoo_restore_apply_data( $stock ) {
 function pirkoo_restore_step( $id ) {
 	$job = get_option( PIRKOO_RESTORE_JOB );
 	if ( ! is_array( $job ) || (int) $job['id'] !== (int) $id ) {
+		return;
+	}
+	if ( isset( $job['part'] ) && 'site' === $job['part'] ) {
+		pirkoo_full_step( $job );
 		return;
 	}
 	if ( 'apply' === $job['phase'] ) {
