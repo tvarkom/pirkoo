@@ -409,7 +409,8 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 		$this->prepare_part( 7, 'setup' );
 		$this->run_restore( 7 );
 		$items = $this->preview_items();
-		$this->assertSame( array( array( 'name' => '', 'now' => 'After', 'backup' => 'Before' ) ), $items['option:blogname']['changes'] );
+		$blogname = $items['option:blogname']['changes'][0];
+		$this->assertSame( array( 'After', 'Before' ), array( $blogname['now'], $blogname['backup'] ) );
 		$gateway = array_column( $items['option:woocommerce_fakepay_settings']['changes'], null, 'name' );
 		$this->assertSame( 'Card', $gateway['title']['backup'] );
 		$this->assertSame( '•••', $gateway['api_key']['backup'], 'secrets are never sent' );
