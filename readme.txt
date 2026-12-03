@@ -4,7 +4,7 @@ Tags: woocommerce, multi-store, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.15.0
+Stable tag: 0.16.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -178,6 +178,9 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
 == Changelog ==
+
+= 0.16.0 =
+* Less shopper data kept in Pirkoo: app.pirkoo.com no longer keeps shoppers' phone numbers, street addresses, checkout notes, order notes or order custom fields. The order and customer pages read them from your store when they open, through a new signed request for that one order or customer.
 
 = 0.15.0 =
 * File backups: each backup also holds the site's files (wp-content, wp-config.php and .htaccess), encrypted on the store with its own key. Only files that changed are uploaded again.
