@@ -42,6 +42,7 @@ require_once __DIR__ . '/includes/menus.php';
 require_once __DIR__ . '/includes/orders.php';
 require_once __DIR__ . '/includes/backup.php';
 require_once __DIR__ . '/includes/restore.php';
+require_once __DIR__ . '/includes/restore-site.php';
 require_once __DIR__ . '/includes/business.php';
 require_once __DIR__ . '/includes/funnel.php';
 require_once __DIR__ . '/includes/metrics.php';
