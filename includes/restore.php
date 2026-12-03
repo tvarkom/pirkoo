@@ -253,7 +253,7 @@ function pirkoo_restore_add( $name, $where ) {
 	if ( '' === $columns ) {
 		return 0;
 	}
-	$select = implode( ', ', array_map( static function ( $c ) { return 't.' . trim( $c ); }, explode( ',', $columns ) ) ); // phpcs:ignore Generic.Functions.OpeningFunctionBraceKernighanRitchie.ContentAfterBrace -- a one-line map.
+	$select = 't.' . str_replace( ', ', ', t.', $columns );
 	$added  = $wpdb->query( "INSERT IGNORE INTO `{$live}` ({$columns}) SELECT {$select} FROM `{$tmp}` t WHERE {$where}" );
 	return false === $added ? 0 : (int) $added;
 }
@@ -349,8 +349,8 @@ function pirkoo_restore_stock_where() {
  */
 function pirkoo_restore_apply_data( $stock ) {
 	global $wpdb;
-	$ids     = pirkoo_restore_tmp( 'ids' );
-	$counts  = pirkoo_restore_preview();
+	$ids    = pirkoo_restore_tmp( 'ids' );
+	$counts = pirkoo_restore_preview();
 	// Each query names the ids table once (MySQL can't open a temporary table twice in one query).
 	$orders = "SELECT id FROM `{$ids}` WHERE kind IN ('order', 'refund')";
 	$posts  = "SELECT id FROM `{$ids}` WHERE kind IN ('order', 'refund', 'coupon')";

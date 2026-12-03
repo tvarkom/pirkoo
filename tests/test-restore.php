@@ -117,7 +117,10 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 	 */
 	private function back_up() {
 		pirkoo_backup_start( 1 );
-		for ( $i = 0; $i < 200 && false !== get_option( PIRKOO_BACKUP_JOB ); $i++ ) {
+		for ( $i = 0; $i < 200; $i++ ) {
+			if ( false === get_option( PIRKOO_BACKUP_JOB ) ) {
+				break;
+			}
 			pirkoo_backup_step( 1 );
 		}
 		$this->assertFalse( get_option( PIRKOO_BACKUP_JOB ), 'the backup ended' );
@@ -134,12 +137,60 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 	}
 
 	/**
+	 * Asks for a data restore.
+	 *
+	 * @param int $id The restore.
+	 * @return WP_REST_Response
+	 */
+	private function prepare( $id ) {
+		return $this->send(
+			array(
+				'action'     => 'restore_prepare',
+				'restore_id' => $id,
+				'part'       => 'data',
+			)
+		);
+	}
+
+	/**
+	 * Confirms a restore.
+	 *
+	 * @param int  $id    The restore.
+	 * @param bool $stock Whether to put stock back.
+	 * @return WP_REST_Response
+	 */
+	private function apply( $id, $stock ) {
+		return $this->send(
+			array(
+				'action'     => 'restore_apply',
+				'restore_id' => $id,
+				'stock'      => $stock,
+			)
+		);
+	}
+
+	/**
+	 * Cancels a restore.
+	 *
+	 * @param int $id The restore.
+	 * @return WP_REST_Response
+	 */
+	private function cancel( $id ) {
+		return $this->send(
+			array(
+				'action'     => 'restore_cancel',
+				'restore_id' => $id,
+			)
+		);
+	}
+
+	/**
 	 * Runs the restore's steps until it waits (ready) or ends.
 	 *
 	 * @param int $id The restore.
 	 * @return void
 	 */
-	private function run( $id ) {
+	private function run_restore( $id ) {
 		for ( $i = 0; $i < 50; $i++ ) {
 			$job = get_option( PIRKOO_RESTORE_JOB );
 			if ( ! is_array( $job ) || 'ready' === $job['phase'] ) {
@@ -213,8 +264,8 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 		wc_update_product_stock( $product->get_id(), 5, 'set' );
 		$this->assertFalse( wc_get_order( $lost_id ) );
 
-		$this->assertSame( 200, $this->send( array( 'action' => 'restore_prepare', 'restore_id' => 4, 'part' => 'data' ) )->get_status() );
-		$this->run( 4 );
+		$this->assertSame( 200, $this->prepare( 4 )->get_status() );
+		$this->run_restore( 4 );
 		$preview = end( $this->told );
 		$this->assertSame( 'restore/preview', $preview['call'] );
 		$this->assertSame( 1, $preview['preview']['orders'] );
@@ -223,8 +274,8 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 		$this->assertSame( 1, $preview['preview']['stock'] );
 		$this->assertFalse( wc_get_order( $lost_id ), 'nothing changes before the confirmation' );
 
-		$this->assertSame( 200, $this->send( array( 'action' => 'restore_apply', 'restore_id' => 4 ) )->get_status() );
-		$this->run( 4 );
+		$this->assertSame( 200, $this->apply( 4, false )->get_status() );
+		$this->run_restore( 4 );
 		$done = end( $this->told );
 		$this->assertSame( 'restore/done', $done['call'] );
 		$this->assertTrue( $done['ok'] );
@@ -254,17 +305,17 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 		$this->back_up();
 		wc_update_product_stock( $product->get_id(), 5, 'set' );
 
-		$this->send( array( 'action' => 'restore_prepare', 'restore_id' => 5, 'part' => 'data' ) );
-		$this->run( 5 );
-		$this->send( array( 'action' => 'restore_cancel', 'restore_id' => 5 ) );
+		$this->prepare( 5 );
+		$this->run_restore( 5 );
+		$this->cancel( 5 );
 		$this->assertFalse( get_option( PIRKOO_RESTORE_JOB ) );
 		$this->assertFalse( pirkoo_restore_has( 'pirkoo_restore_postmeta' ) );
-		$this->assertSame( 409, $this->send( array( 'action' => 'restore_apply', 'restore_id' => 5 ) )->get_status() );
+		$this->assertSame( 409, $this->apply( 5, false )->get_status() );
 
-		$this->send( array( 'action' => 'restore_prepare', 'restore_id' => 6, 'part' => 'data' ) );
-		$this->run( 6 );
-		$this->send( array( 'action' => 'restore_apply', 'restore_id' => 6, 'stock' => true ) );
-		$this->run( 6 );
+		$this->prepare( 6 );
+		$this->run_restore( 6 );
+		$this->apply( 6, true );
+		$this->run_restore( 6 );
 		wp_cache_flush();
 		$this->assertSame( 20, wc_get_product( $product->get_id() )->get_stock_quantity() );
 	}
