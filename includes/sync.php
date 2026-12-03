@@ -401,25 +401,34 @@ function pirkoo_sync_customers( $since, $page, $per_page ) {
 	);
 	$items = array();
 	foreach ( $query->get_results() as $user ) {
-		$customer = new WC_Customer( $user->ID );
-		$items[]  = array(
-			'id'         => $customer->get_id(),
-			'joined'     => pirkoo_sync_time( $customer->get_date_created() ),
-			'modified'   => pirkoo_sync_time( $customer->get_date_modified() ),
-			'first_name' => $customer->get_first_name() ? $customer->get_first_name() : $customer->get_billing_first_name(),
-			'last_name'  => $customer->get_last_name() ? $customer->get_last_name() : $customer->get_billing_last_name(),
-			'email'      => $customer->get_email(),
-			'phone'      => $customer->get_billing_phone(),
-			'city'       => $customer->get_billing_city(),
-			'state'      => $customer->get_billing_state(),
-			'postcode'   => $customer->get_billing_postcode(),
-			'country'    => $customer->get_billing_country(),
-			'role'       => pirkoo_sync_role( $customer->get_id() ),
-			'billing'    => pirkoo_sync_customer_address( $customer, 'billing' ),
-			'shipping'   => pirkoo_sync_customer_address( $customer, 'shipping' ),
-		);
+		$items[] = pirkoo_sync_customer( new WC_Customer( $user->ID ) );
 	}
 	return array( $items, $page * $per_page < (int) $query->get_total() );
+}
+
+/**
+ * A customer as /sync and /record send it.
+ *
+ * @param WC_Customer $customer The customer.
+ * @return array<string, mixed>
+ */
+function pirkoo_sync_customer( WC_Customer $customer ) {
+	return array(
+		'id'         => $customer->get_id(),
+		'joined'     => pirkoo_sync_time( $customer->get_date_created() ),
+		'modified'   => pirkoo_sync_time( $customer->get_date_modified() ),
+		'first_name' => $customer->get_first_name() ? $customer->get_first_name() : $customer->get_billing_first_name(),
+		'last_name'  => $customer->get_last_name() ? $customer->get_last_name() : $customer->get_billing_last_name(),
+		'email'      => $customer->get_email(),
+		'phone'      => $customer->get_billing_phone(),
+		'city'       => $customer->get_billing_city(),
+		'state'      => $customer->get_billing_state(),
+		'postcode'   => $customer->get_billing_postcode(),
+		'country'    => $customer->get_billing_country(),
+		'role'       => pirkoo_sync_role( $customer->get_id() ),
+		'billing'    => pirkoo_sync_customer_address( $customer, 'billing' ),
+		'shipping'   => pirkoo_sync_customer_address( $customer, 'shipping' ),
+	);
 }
 
 /**
