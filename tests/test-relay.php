@@ -207,6 +207,23 @@ class Pirkoo_Relay_Test extends Pirkoo_Test_Case {
 		$this->assertStringStartsWith( 'pirkoo_', $result['body']['code'] );
 	}
 
+	public function test_a_routes_rest_response_goes_back_as_its_data() {
+		$this->relay_store();
+		$result = pirkoo_relay_run(
+			array(
+				'id'    => 'x',
+				'route' => '/backup',
+				'body'  => array(
+					'action'    => 'start',
+					'backup_id' => 7,
+				),
+			)
+		);
+		$this->assertSame( 200, $result['status'] );
+		$this->assertSame( array( 'started' => true ), $result['body'] );
+		delete_option( PIRKOO_BACKUP_JOB );
+	}
+
 	public function test_a_store_the_app_no_longer_has_stops_collecting() {
 		$this->relay_store();
 		pirkoo_relay_schedule();
