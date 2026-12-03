@@ -29,7 +29,15 @@ class Pirkoo_Record_Test extends Pirkoo_Test_Case {
 
 	public function test_only_a_signed_request_reads_a_record() {
 		$order    = wc_create_order();
-		$response = $this->rest_post( '/pirkoo/v1/record', (string) wp_json_encode( array( 'kind' => 'order', 'id' => $order->get_id() ) ) );
+		$response = $this->rest_post(
+			'/pirkoo/v1/record',
+			(string) wp_json_encode(
+				array(
+					'kind' => 'order',
+					'id'   => $order->get_id(),
+				)
+			)
+		);
 		$this->assertSame( 401, $response->get_status() );
 	}
 
@@ -43,7 +51,12 @@ class Pirkoo_Record_Test extends Pirkoo_Test_Case {
 		$order->save();
 		$order->add_order_note( 'Packed.' );
 
-		$response = $this->record( array( 'kind' => 'order', 'id' => $order->get_id() ) );
+		$response = $this->record(
+			array(
+				'kind' => 'order',
+				'id'   => $order->get_id(),
+			)
+		);
 		$this->assertSame( 200, $response->get_status() );
 		$data = $response->get_data();
 		$this->assertSame( 'order', $data['kind'] );
@@ -60,7 +73,12 @@ class Pirkoo_Record_Test extends Pirkoo_Test_Case {
 		$customer = new WC_Customer( $id );
 		$customer->set_billing_phone( '+55 11 90000-0000' );
 		$customer->save();
-		$response = $this->record( array( 'kind' => 'customer', 'id' => $id ) );
+		$response = $this->record(
+			array(
+				'kind' => 'customer',
+				'id'   => $id,
+			)
+		);
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( pirkoo_sync_customer( new WC_Customer( $id ) ), $response->get_data()['record'] );
 		$this->assertSame( '+55 11 90000-0000', $response->get_data()['record']['phone'] );
@@ -68,10 +86,21 @@ class Pirkoo_Record_Test extends Pirkoo_Test_Case {
 
 	public function test_unknown_records_and_bad_requests() {
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$this->assertSame( 404, $this->record( array( 'kind' => 'customer', 'id' => $admin ) )->get_status() );
-		$this->assertSame( 404, $this->record( array( 'kind' => 'order', 'id' => 999999 ) )->get_status() );
-		$this->assertSame( 400, $this->record( array( 'kind' => 'product', 'id' => 1 ) )->get_status() );
-		$this->assertSame( 400, $this->record( array( 'kind' => 'order', 'id' => '7' ) )->get_status() );
+		$cases = array(
+			array( 404, 'customer', $admin ),
+			array( 404, 'order', 999999 ),
+			array( 400, 'product', 1 ),
+			array( 400, 'order', '7' ),
+		);
+		foreach ( $cases as $case ) {
+			$response = $this->record(
+				array(
+					'kind' => $case[1],
+					'id'   => $case[2],
+				)
+			);
+			$this->assertSame( $case[0], $response->get_status() );
+		}
 	}
 
 	public function test_relay_runs_it() {
