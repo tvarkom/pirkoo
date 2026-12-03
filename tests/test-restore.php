@@ -566,7 +566,7 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 
 	public function test_full_restore_swaps_the_tables_in_and_writes_the_files_that_differ() {
 		global $wpdb;
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.WP.AlternativeFunctions -- the test's own tables and files.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.WP.AlternativeFunctions -- the test's own tables and files.
 		$dir    = get_temp_dir() . 'pirkoo-full-' . wp_generate_password( 8, false );
 		$own    = 'wp-content/plugins/' . basename( dirname( PIRKOO_FILE ) );
 		$roots  = function () use ( $dir ) {
@@ -580,6 +580,45 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 		};
 		add_filter( 'pirkoo_backup_file_roots', $roots );
 		add_filter( 'pirkoo_restore_site_prefix', $prefix );
+		// RENAME TABLE doesn't see temporary tables: this test's tables are real ones (each CREATE
+		// commits the test's transaction so far; the end puts back what it changed).
+		remove_filter( 'query', array( $this, '_create_temporary_tables' ) );
+		remove_filter( 'query', array( $this, '_drop_temporary_tables' ) );
+		try {
+			$this->full_restore( $dir, $own );
+		} finally {
+			foreach ( array( 'pkt_options', 'pkt_things', 'pkt_extra', 'pkt_actionscheduler_actions' ) as $table ) {
+				$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
+			}
+			pirkoo_full_drop( array( 'options', 'things' ) );
+			delete_option( PIRKOO_RESTORE_JOB );
+			delete_option( PIRKOO_OPTION );
+			$wpdb->query( 'COMMIT' );
+			add_filter( 'query', array( $this, '_create_temporary_tables' ) );
+			add_filter( 'query', array( $this, '_drop_temporary_tables' ) );
+			remove_filter( 'pirkoo_backup_file_roots', $roots );
+			remove_filter( 'pirkoo_restore_site_prefix', $prefix );
+			if ( is_dir( $dir ) ) {
+				$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
+				foreach ( $it as $f ) {
+					$f->isDir() ? rmdir( $f->getPathname() ) : unlink( $f->getPathname() );
+				}
+				rmdir( $dir );
+			}
+		}
+		// phpcs:enable
+	}
+
+	/**
+	 * The full restore test's body, on real tables pkt_* and files in $dir.
+	 *
+	 * @param string $dir The site's folder for the test.
+	 * @param string $own Pirkoo's own folder, by its name in the backup.
+	 * @return void
+	 */
+	private function full_restore( $dir, $own ) {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.WP.AlternativeFunctions, WordPress.DB.DirectDatabaseQuery.SchemaChange -- the test's own tables and files.
 
 		$options = 'option_id bigint unsigned NOT NULL AUTO_INCREMENT, option_name varchar(191) NOT NULL, option_value longtext NOT NULL, autoload varchar(20) NOT NULL DEFAULT \'yes\', PRIMARY KEY (option_id), UNIQUE KEY option_name (option_name)';
 		$active  = serialize( array( 'woocommerce/woocommerce.php' ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize
@@ -603,7 +642,7 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 		file_put_contents( $dir . '/wp-config.php', 'live config' );
 		file_put_contents( $dir . '/' . $own . '/x.php', 'live plugin' );
 
-		$pack  = 'hello' . 'world' . 'same' . 'old config' . 'old plugin';
+		$pack  = 'helloworldsameold configold plugin'; // a.txt, sub/b.txt, same.txt, wp-config.php, x.php.
 		$blobs = array(
 			'pack' => str_repeat( 'a1', 32 ),
 			'abc'  => str_repeat( 'b2', 32 ),
@@ -692,17 +731,6 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 		$this->assertSame( 'live config', file_get_contents( $dir . '/wp-config.php' ), 'wp-config.php is never written' );
 		$this->assertSame( 'live plugin', file_get_contents( $dir . '/' . $own . '/x.php' ), 'Pirkoo\'s own folder is never written' );
 		$this->assertSame( array(), glob( $dir . '/wp-content/*.pirkoo-restore' ) );
-
-		foreach ( array( 'pkt_options', 'pkt_things', 'pkt_extra', 'pkt_actionscheduler_actions' ) as $table ) {
-			$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
-		}
-		remove_filter( 'pirkoo_backup_file_roots', $roots );
-		remove_filter( 'pirkoo_restore_site_prefix', $prefix );
-		$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
-		foreach ( $it as $f ) {
-			$f->isDir() ? rmdir( $f->getPathname() ) : unlink( $f->getPathname() );
-		}
-		rmdir( $dir );
 		// phpcs:enable
 	}
 

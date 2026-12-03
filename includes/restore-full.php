@@ -56,19 +56,19 @@ function pirkoo_full_keeps_live( $name ) {
  * The table (without the prefix) a database object of the backup holds, or '' when a full restore
  * leaves it: another prefix, a table kept live, or a name too long for the temporary prefix.
  *
- * @param string $object The object's name, e.g. db/wp_posts.3.sql.gz.
+ * @param string $name The object's name, e.g. db/wp_posts.3.sql.gz.
  * @return string
  */
-function pirkoo_full_table( $object ) {
+function pirkoo_full_table( $name ) {
 	$prefix = pirkoo_full_prefix();
-	if ( ! preg_match( '/^db\/([A-Za-z0-9_$]+)\.\d+\.sql\.gz$/', $object, $m ) || 0 !== strpos( $m[1], $prefix ) ) {
+	if ( ! preg_match( '/^db\/([A-Za-z0-9_$]+)\.\d+\.sql\.gz$/', $name, $m ) || 0 !== strpos( $m[1], $prefix ) ) {
 		return '';
 	}
-	$name = (string) substr( $m[1], strlen( $prefix ) );
-	if ( '' === $name || pirkoo_full_keeps_live( $name ) || strlen( PIRKOO_FULL_TMP . $name ) > 64 || strlen( $prefix . $name ) > 64 ) {
+	$table = (string) substr( $m[1], strlen( $prefix ) );
+	if ( '' === $table || pirkoo_full_keeps_live( $table ) || strlen( PIRKOO_FULL_TMP . $table ) > 64 || strlen( $prefix . $table ) > 64 ) {
 		return '';
 	}
-	return $name;
+	return $table;
 }
 
 /**
@@ -408,11 +408,17 @@ function pirkoo_full_files( array $job ) {
 		return;
 	}
 	$blobs = array();
+	$take  = array();
 	foreach ( $rows as $row ) {
+		if ( count( $blobs ) >= 1000 && array() !== $take ) {
+			break; // The app hands out at most 2000 URLs at a time; the next step goes on.
+		}
+		$take[] = $row;
 		foreach ( (array) json_decode( (string) $row['c'], true ) as $chunk ) {
 			$blobs[ $chunk[0] ] = true;
 		}
 	}
+	$rows = $take;
 	list( $status, $answer ) = pirkoo_backup_post(
 		'/api/stores/backup/restore/blobs',
 		array(
