@@ -278,6 +278,12 @@ function pirkoo_relay_run( array $task ) {
 			),
 		);
 	}
+	if ( $result instanceof WP_REST_Response ) { // As the REST answer: its own status and data.
+		return array(
+			'status' => $result->get_status(),
+			'body'   => $result->get_data(),
+		);
+	}
 	return array(
 		'status' => 200,
 		'body'   => $result,
