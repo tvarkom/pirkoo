@@ -179,7 +179,8 @@ function pirkoo_files_walk_in( $name, $path, $cursor ) {
  */
 function pirkoo_files_drop() {
 	global $wpdb;
-	$wpdb->query( 'DROP TABLE IF EXISTS `' . PIRKOO_FILES_PREV . '`' );
+	$table = PIRKOO_FILES_PREV;
+	$wpdb->query( "DROP TABLE IF EXISTS `{$table}`" );
 }
 
 /**
@@ -325,17 +326,17 @@ function pirkoo_files_step( array &$job, $key, $started ) {
 			's' => $size,
 			'm' => $mtime,
 		);
-		$prev  = pirkoo_files_prev_find( $name, $size, $mtime );
+		$prev = pirkoo_files_prev_find( $name, $size, $mtime );
 		if ( null === $prev && $size <= PIRKOO_FILES_SMALL ) {
 			$data = (string) file_get_contents( $path );
 			$h    = hash_hmac( 'sha256', $data, $key );
 			$prev = pirkoo_files_prev_find( $name, $size, $mtime, $h );
 			if ( null === $prev ) {
-				$entry['h']  = $h;
-				$entry['c']  = array( array( '', strlen( $pack ), strlen( $data ) ) );
-				$pack       .= $data;
-				$lines[]     = $entry;
-				$waiting[]   = count( $lines ) - 1;
+				$entry['h']   = $h;
+				$entry['c']   = array( array( '', strlen( $pack ), strlen( $data ) ) );
+				$pack        .= $data;
+				$lines[]      = $entry;
+				$waiting[]    = count( $lines ) - 1;
 				$job['seen'] += $size;
 				++$job['files'];
 				$job['cursor'] = $name;
@@ -380,7 +381,7 @@ function pirkoo_files_step( array &$job, $key, $started ) {
 		foreach ( $lines as $line ) {
 			$json .= wp_json_encode( $line ) . "\n";
 		}
-		if ( ! pirkoo_backup_upload( $job, 'files/manifest.' . $job['manifest'] . '.json.gz', (string) gzencode( $json, 6 ), $key ) ) {
+		if ( ! pirkoo_backup_upload( $job, 'files/manifest.' . $job['manifest'] . '.json.gz', $json, $key ) ) {
 			return 'An upload failed.';
 		}
 		++$job['manifest'];
@@ -412,11 +413,13 @@ function pirkoo_files_step( array &$job, $key, $started ) {
  * @return array<int, array{0: string, 1: int, 2: int}>|string|null
  */
 function pirkoo_files_put_big( array &$job, $path, $key, $started ) {
-	$big = isset( $job['big'] ) && is_array( $job['big'] ) && $job['big']['path'] === $path ? $job['big'] : array(
+	$fresh = array(
 		'path'   => $path,
 		'offset' => 0,
 		'chunks' => array(),
 	);
+
+	$big    = isset( $job['big'] ) && is_array( $job['big'] ) && $job['big']['path'] === $path ? $job['big'] : $fresh;
 	$handle = fopen( $path, 'rb' );
 	if ( false === $handle ) {
 		return 'A file couldn\'t be read.';

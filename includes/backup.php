@@ -381,9 +381,9 @@ function pirkoo_backup_step( $id ) {
 		sodium_memzero( $key );
 		return;
 	}
-	$sql     = '';
-	$saved   = $job; // Where this step started: a failed upload starts again from here.
-	$tables  = count( $job['tables'] );
+	$sql    = '';
+	$saved  = $job; // Where this step started: a failed upload starts again from here.
+	$tables = count( $job['tables'] );
 	while ( $job['table'] < $tables && microtime( true ) - $started < PIRKOO_BACKUP_STEP ) {
 		$done = pirkoo_backup_rows( $job, $sql );
 		if ( $done ) {
