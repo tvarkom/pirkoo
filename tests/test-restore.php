@@ -408,7 +408,7 @@ class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
 
 		$this->prepare_part( 7, 'setup' );
 		$this->run_restore( 7 );
-		$items = $this->preview_items();
+		$items    = $this->preview_items();
 		$blogname = $items['option:blogname']['changes'][0];
 		$this->assertSame( array( 'After', 'Before' ), array( $blogname['now'], $blogname['backup'] ) );
 		$gateway = array_column( $items['option:woocommerce_fakepay_settings']['changes'], null, 'name' );
