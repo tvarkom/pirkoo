@@ -32,7 +32,8 @@ const PIRKOO_BACKUP_FRAME = 1048576;
 add_action( PIRKOO_BACKUP_HOOK, 'pirkoo_backup_step' );
 
 /**
- * REST: POST /pirkoo/v1/backup {"action": "start", "backup_id"}, signed: schedules the job.
+ * REST: POST /pirkoo/v1/backup {"action": "start", "backup_id"}, signed: schedules the job; the
+ * restore actions go to pirkoo_restore_action().
  *
  * @param WP_REST_Request $request The request.
  * @return WP_REST_Response|WP_Error
@@ -40,7 +41,9 @@ add_action( PIRKOO_BACKUP_HOOK, 'pirkoo_backup_step' );
 function pirkoo_rest_backup( WP_REST_Request $request ) {
 	$params = $request->get_json_params();
 	$id     = is_array( $params ) && isset( $params['backup_id'] ) && is_int( $params['backup_id'] ) ? $params['backup_id'] : 0;
-	if ( ! is_array( $params ) || ! isset( $params['action'] ) || 'start' !== $params['action'] || $id <= 0 ) {
+	$action = is_array( $params ) && isset( $params['action'] ) && is_string( $params['action'] ) ? $params['action'] : '';
+	$verbs  = array( 'start', 'restore_prepare', 'restore_apply', 'restore_cancel' );
+	if ( ! is_array( $params ) || ! in_array( $action, $verbs, true ) || ( 'start' === $action && $id <= 0 ) ) {
 		return new WP_Error( 'pirkoo_invalid_backup', 'Unknown backup request.', array( 'status' => 400 ) );
 	}
 	if ( ! function_exists( 'as_enqueue_async_action' ) ) {
@@ -48,6 +51,9 @@ function pirkoo_rest_backup( WP_REST_Request $request ) {
 	}
 	if ( ! function_exists( 'sodium_crypto_aead_xchacha20poly1305_ietf_encrypt' ) || ! function_exists( 'gzencode' ) ) {
 		return new WP_Error( 'pirkoo_no_crypto', 'Backups need PHP\'s sodium and zlib.', array( 'status' => 400 ) );
+	}
+	if ( 'start' !== $action ) {
+		return pirkoo_restore_action( $params );
 	}
 	pirkoo_backup_start( $id );
 	return new WP_REST_Response( array( 'started' => true ), 200 );

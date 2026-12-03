@@ -1,0 +1,323 @@
+<?php
+/**
+ * Restores (includes/restore.php): part "data" adds back only what's missing.
+ *
+ * @package Pirkoo
+ */
+
+/**
+ * Restores.
+ */
+class Pirkoo_Restore_Test extends Pirkoo_Test_Case {
+
+	const SECRET = 'restore-secret-0123456789-0123456789-abc';
+
+	/**
+	 * The store's key.
+	 *
+	 * @var string
+	 */
+	private $key;
+
+	/**
+	 * The fake bucket, by object name, in upload order.
+	 *
+	 * @var array<string, string>
+	 */
+	private $bucket = array();
+
+	/**
+	 * What the fake app was told.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private $told = array();
+
+	public function set_up() {
+		parent::set_up();
+		$this->connect_store( self::SECRET );
+		$this->key    = random_bytes( 32 );
+		$this->bucket = array();
+		$this->told   = array();
+		add_filter( 'pre_http_request', array( $this, 'fake_app' ), 0, 3 );
+	}
+
+	public function tear_down() {
+		remove_filter( 'pre_http_request', array( $this, 'fake_app' ), 0 );
+		delete_option( PIRKOO_BACKUP_JOB );
+		delete_option( PIRKOO_RESTORE_JOB );
+		pirkoo_restore_drop();
+		parent::tear_down();
+	}
+
+	/**
+	 * The app's backup and restore API, and the bucket.
+	 *
+	 * @param false|array|WP_Error $pre  Short-circuit value.
+	 * @param array                $args Request arguments.
+	 * @param string               $url  Request URL.
+	 * @return false|array
+	 */
+	public function fake_app( $pre, $args, $url ) {
+		$path   = (string) wp_parse_url( $url, PHP_URL_PATH );
+		$answer = null;
+		if ( 0 === strpos( $path, '/bucket/' ) ) {
+			$name = substr( $path, strlen( '/bucket/' ) );
+			if ( isset( $args['method'] ) && 'PUT' === $args['method'] ) {
+				$this->bucket[ $name ] = $args['body'];
+				$answer                = '';
+			} else {
+				$answer = $this->bucket[ $name ];
+			}
+		} elseif ( 0 === strpos( $path, '/api/stores/backup/' ) ) {
+			$body = json_decode( $args['body'], true );
+			switch ( substr( $path, strlen( '/api/stores/backup/' ) ) ) {
+				case 'job':
+					$answer = array( 'key' => base64_encode( $this->key ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+					break;
+				case 'restore/job':
+					$objects = array();
+					foreach ( array_keys( $this->bucket ) as $name ) {
+						$objects[] = array(
+							'name' => $name,
+							'url'  => 'https://app.pirkoo.com/bucket/' . $name,
+						);
+					}
+					$answer = array(
+						'key'     => base64_encode( $this->key ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+						'objects' => $objects,
+					);
+					break;
+				case 'upload':
+					$answer = array( 'url' => 'https://app.pirkoo.com/bucket/' . $body['name'] . '?X-Amz-Signature=x' );
+					break;
+				default:
+					$this->told[] = $body + array( 'call' => substr( $path, strlen( '/api/stores/backup/' ) ) );
+					$answer       = array( 'ok' => true );
+			}
+		} else {
+			return $pre;
+		}
+		return array(
+			'headers'  => array(),
+			'body'     => is_array( $answer ) ? wp_json_encode( $answer ) : $answer,
+			'response' => array(
+				'code'    => 200,
+				'message' => '',
+			),
+			'cookies'  => array(),
+			'filename' => null,
+		);
+	}
+
+	/**
+	 * Backs the site up into the fake bucket.
+	 *
+	 * @return void
+	 */
+	private function back_up() {
+		pirkoo_backup_start( 1 );
+		for ( $i = 0; $i < 200; $i++ ) {
+			if ( false === get_option( PIRKOO_BACKUP_JOB ) ) {
+				break;
+			}
+			pirkoo_backup_step( 1 );
+		}
+		$this->assertFalse( get_option( PIRKOO_BACKUP_JOB ), 'the backup ended' );
+	}
+
+	/**
+	 * Sends a signed /backup request.
+	 *
+	 * @param array<string, mixed> $body The request.
+	 * @return WP_REST_Response
+	 */
+	private function send( array $body ) {
+		return $this->rest_post( '/pirkoo/v1/backup', (string) wp_json_encode( $body ), self::SECRET );
+	}
+
+	/**
+	 * Asks for a data restore.
+	 *
+	 * @param int $id The restore.
+	 * @return WP_REST_Response
+	 */
+	private function prepare( $id ) {
+		return $this->send(
+			array(
+				'action'     => 'restore_prepare',
+				'restore_id' => $id,
+				'part'       => 'data',
+			)
+		);
+	}
+
+	/**
+	 * Confirms a restore.
+	 *
+	 * @param int  $id    The restore.
+	 * @param bool $stock Whether to put stock back.
+	 * @return WP_REST_Response
+	 */
+	private function apply( $id, $stock ) {
+		return $this->send(
+			array(
+				'action'     => 'restore_apply',
+				'restore_id' => $id,
+				'stock'      => $stock,
+			)
+		);
+	}
+
+	/**
+	 * Cancels a restore.
+	 *
+	 * @param int $id The restore.
+	 * @return WP_REST_Response
+	 */
+	private function cancel( $id ) {
+		return $this->send(
+			array(
+				'action'     => 'restore_cancel',
+				'restore_id' => $id,
+			)
+		);
+	}
+
+	/**
+	 * Runs the restore's steps until it waits (ready) or ends.
+	 *
+	 * @param int $id The restore.
+	 * @return void
+	 */
+	private function run_restore( $id ) {
+		for ( $i = 0; $i < 50; $i++ ) {
+			$job = get_option( PIRKOO_RESTORE_JOB );
+			if ( ! is_array( $job ) || 'ready' === $job['phase'] ) {
+				return;
+			}
+			pirkoo_restore_step( $id );
+		}
+	}
+
+	public function test_decrypt_reads_the_backups_frames() {
+		$plain = random_bytes( PIRKOO_BACKUP_FRAME + 5 );
+		$body  = pirkoo_backup_encrypt( $plain, $this->key, 'db/x.0.sql.gz' );
+		$this->assertSame( $plain, pirkoo_restore_decrypt( $body, $this->key, 'db/x.0.sql.gz' ) );
+		$this->assertFalse( pirkoo_restore_decrypt( $body, $this->key, 'db/y.0.sql.gz' ), 'another name' );
+		$this->assertFalse( pirkoo_restore_decrypt( substr( $body, 0, -1 ), $this->key, 'db/x.0.sql.gz' ), 'cut short' );
+	}
+
+	public function test_import_loads_only_the_backups_statements_into_temporary_tables() {
+		global $wpdb;
+		$sql = "DROP TABLE IF EXISTS `{$wpdb->posts}`;\nCREATE TABLE `{$wpdb->posts}` (\n  `ID` bigint(20) unsigned NOT NULL,\n  `post_title` text,\n  PRIMARY KEY (`ID`)\n);\n"
+			. "INSERT INTO `{$wpdb->posts}` (`ID`, `post_title`) VALUES\n('1', 'a;'),\n('2', 'b');\nDELETE FROM `{$wpdb->posts}`;\nINSERT INTO `{$wpdb->options}` (`option_name`) VALUES\n('x');\n";
+
+		$live = (int) $wpdb->get_var( "SELECT count(*) FROM {$wpdb->posts}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$this->assertTrue( pirkoo_restore_import( $sql, array( 'posts' ) ) );
+		$this->assertSame( '2', $wpdb->get_var( 'SELECT count(*) FROM pirkoo_restore_posts' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$this->assertSame( $live, (int) $wpdb->get_var( "SELECT count(*) FROM {$wpdb->posts}" ), 'the live table is untouched' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$this->assertFalse( pirkoo_restore_has( 'pirkoo_restore_options' ) );
+	}
+
+	public function test_data_restore_adds_back_only_whats_missing() {
+		$product = new WC_Product_Simple();
+		$product->set_name( 'Scarf' );
+		$product->set_regular_price( '10' );
+		$product->set_manage_stock( true );
+		$product->set_stock_quantity( 20 );
+		$product->save();
+		$kept = wc_create_order();
+		$kept->add_product( $product, 1 );
+		$kept->set_status( 'processing' );
+		$kept->save();
+		$lost = wc_create_order();
+		$lost->add_product( $product, 2 );
+		$lost->set_billing_email( 'lost@example.com' );
+		$lost->calculate_totals();
+		$lost->set_status( 'completed' );
+		$lost->save();
+		$lost->add_order_note( 'Shipped.' );
+		$coupon = new WC_Coupon();
+		$coupon->set_code( 'gone10' );
+		$coupon->set_amount( 10 );
+		$coupon->save();
+		$customer = self::factory()->user->create(
+			array(
+				'role'       => 'customer',
+				'user_login' => 'ana',
+				'user_email' => 'ana@example.com',
+			)
+		);
+		$admin    = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$lost_id  = $lost->get_id();
+		$this->back_up();
+
+		// Since the backup: an order, a coupon, a customer and an admin deleted; the kept order changed; stock sold.
+		wc_get_order( $lost_id )->delete( true );
+		wp_delete_post( $coupon->get_id(), true );
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $customer );
+		wp_delete_user( $admin );
+		$kept = wc_get_order( $kept->get_id() );
+		$kept->set_status( 'on-hold' );
+		$kept->save();
+		wc_update_product_stock( $product->get_id(), 5, 'set' );
+		$this->assertFalse( wc_get_order( $lost_id ) );
+
+		$this->assertSame( 200, $this->prepare( 4 )->get_status() );
+		$this->run_restore( 4 );
+		$preview = end( $this->told );
+		$this->assertSame( 'restore/preview', $preview['call'] );
+		$this->assertSame( 1, $preview['preview']['orders'] );
+		$this->assertSame( 1, $preview['preview']['coupons'] );
+		$this->assertSame( 1, $preview['preview']['customers'], 'the customer, not the admin' );
+		$this->assertSame( 1, $preview['preview']['stock'] );
+		$this->assertFalse( wc_get_order( $lost_id ), 'nothing changes before the confirmation' );
+
+		$this->assertSame( 200, $this->apply( 4, false )->get_status() );
+		$this->run_restore( 4 );
+		$done = end( $this->told );
+		$this->assertSame( 'restore/done', $done['call'] );
+		$this->assertTrue( $done['ok'] );
+		$this->assertFalse( get_option( PIRKOO_RESTORE_JOB ) );
+		$this->assertFalse( pirkoo_restore_has( 'pirkoo_restore_posts' ), 'temporary tables dropped' );
+
+		wp_cache_flush();
+		$back = wc_get_order( $lost_id );
+		$this->assertInstanceOf( WC_Order::class, $back );
+		$this->assertSame( 'completed', $back->get_status() );
+		$this->assertSame( 'lost@example.com', $back->get_billing_email() );
+		$this->assertCount( 1, $back->get_items() );
+		$this->assertNotEmpty( wc_get_order_notes( array( 'order_id' => $lost_id ) ) );
+		$this->assertSame( 'on-hold', wc_get_order( $kept->get_id() )->get_status(), 'an existing order is never overwritten' );
+		$this->assertSame( 'gone10', ( new WC_Coupon( $coupon->get_id() ) )->get_code() );
+		$this->assertSame( 'ana@example.com', get_userdata( $customer )->user_email );
+		$this->assertFalse( get_userdata( $admin ), 'only customers come back' );
+		$this->assertSame( 5, wc_get_product( $product->get_id() )->get_stock_quantity(), 'stock stays unless asked' );
+	}
+
+	public function test_stock_comes_back_when_asked_and_cancel_drops_everything() {
+		$product = new WC_Product_Simple();
+		$product->set_regular_price( '10' );
+		$product->set_manage_stock( true );
+		$product->set_stock_quantity( 20 );
+		$product->save();
+		$this->back_up();
+		wc_update_product_stock( $product->get_id(), 5, 'set' );
+
+		$this->prepare( 5 );
+		$this->run_restore( 5 );
+		$this->cancel( 5 );
+		$this->assertFalse( get_option( PIRKOO_RESTORE_JOB ) );
+		$this->assertFalse( pirkoo_restore_has( 'pirkoo_restore_postmeta' ) );
+		$this->assertSame( 409, $this->apply( 5, false )->get_status() );
+
+		$this->prepare( 6 );
+		$this->run_restore( 6 );
+		$this->apply( 6, true );
+		$this->run_restore( 6 );
+		wp_cache_flush();
+		$this->assertSame( 20, wc_get_product( $product->get_id() )->get_stock_quantity() );
+	}
+}
