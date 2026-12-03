@@ -3,7 +3,7 @@ Pirkoo
 
 The terms for using Pirkoo (Multi-Store WooCommerce Manager): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
 
-Last updated: 2 December 2026 (version 0.4.11). The deletions after a store is disconnected and after a paid plan ends apply from 1 January 2027.
+Last updated: 3 December 2026 (version 0.4.12). The deletions after a store is disconnected and after a paid plan ends apply from 1 January 2027.
 
 Who we are
 ----------
@@ -27,7 +27,9 @@ For the WooCommerce stores your company connects, Pirkoo:
 
 * changes the content slots and the classic WordPress menus your company sets up for a store, when an Owner, an Admin or a Customer your company allows makes the change in the app;
 
-* from Pirkoo 0.12, changes a store's orders (status, notes, the items of an order not yet completed, billing and shipping details; not refunds) when an Owner, an Admin or a Customer your company allows makes the change in the app, and products' stock when an Owner, an Admin, a Member or a Customer your company allows does.
+* from Pirkoo 0.12, changes a store's orders (status, notes, the items of an order not yet completed, billing and shipping details; not refunds) when an Owner, an Admin or a Customer your company allows makes the change in the app, and products' stock when an Owner, an Admin, a Member or a Customer your company allows does;
+
+* from Pirkoo 0.13, backs up a store's WordPress database every night, encrypted, keeps each backup 30 days, and lets an Owner or Admin download it. A backup is a copy taken at one moment: changes made after it aren't in it, and we can't promise that every backup completes.
 
 Our scanner and monitors load your store's public pages like a visitor would. The plugin sends data it reads on your store's server, including the store's business context, a profile of one checkout page load and the records above. What is collected, why, who else processes it and how long it's kept is described in our Privacy Policy (https://pirkoo.com/privacy/, also shipped with the plugin), which is part of how the service works.
 

@@ -3,7 +3,7 @@ Pirkoo
 
 What personal data Pirkoo handles (the app at app.pirkoo.com, the WooCommerce plugin that connects your store to it, and the website pirkoo.com), why, who processes it for us and how long we keep it. Pirkoo is made by tvarkom.
 
-Last updated: 2 December 2026
+Last updated: 3 December 2026
 
 Who we are
 ----------
@@ -119,6 +119,11 @@ Content editing
 
 When a company sets up content slots for a store or lets its people edit the store's classic menus, its Owners and Admins, and the Customers it allows, can change them in the app. The image or text they save passes through our servers to the store's WordPress, where the plugin adds images to the store's media library; we don't keep the image itself. We keep the slots (name, type and current value) and a history of the changes (who made them, when, which slot or menu, the old and new value, and for an image its media library number) so that a change can be undone.
 
+Store backups
+-------------
+
+From Pirkoo 0.13, the plugin backs up each connected store's WordPress database every night (and when an Owner or Admin starts a backup), so its company can get it back. The database holds everything the store keeps there, including its shoppers' orders and accounts, its settings and the keys other plugins store in it; the plugin leaves out temporary data (transients, WooCommerce sessions, Action Scheduler logs) and Pirkoo's own connection secret. The plugin encrypts the backup on the store's server with a key that belongs to that store, and uploads it straight to our storage at Hetzner in Germany; it doesn't pass through app.pirkoo.com. The store's key is kept, itself encrypted, only in the app's database, and given to the plugin for the length of a backup. Owners and Admins can download a backup's database from the app, which decrypts it for the download; Members see the list of backups; Customers don't see them. For the shoppers' data in a backup, the store is the controller and we process it on its behalf, as for the store records above, only to keep the backup and give it back to the store's company.
+
 When a company's access is paused
 ---------------------------------
 
@@ -181,6 +186,8 @@ Who processes data for us
 
 * Tigris Data: stores the off-site backup of the app's database (through Fly.io).
 
+* Hetzner Online (Germany): stores the stores' backups, encrypted, in Hetzner Object Storage in the EU.
+
 * Cloudflare: DNS for pirkoo.com and network protection for the website pirkoo.com (not for the app).
 
 * Resend: sends the app's emails (login codes, invitations, and the notices about a store disconnected, down and back up). For companies that use their own domain, it also sends their login and invitation emails from an address on that domain.
@@ -211,6 +218,8 @@ These periods are applied automatically by our software:
 * WordPress inventory and update log: while the store is in the company. Uptime checks: 30 days; uptime incidents: 12 months after they ended. Performance tests: 12 months. Broken links: the store's last 5 weekly checks. All of them are deleted when the store is removed or its company deleted.
 
 * Order and stock changes made in the app: 12 months after the change; an address change, when the shopper's data is erased (above); all deleted when the store is removed or its company deleted.
+
+* Store backups: 30 days after each backup. When a store is removed from its company or the company is deleted, the store's key is deleted at once, so its backups can no longer be read, and the backups themselves within a day.
 
 * Content slots and their history: the last 50 changes per slot or menu, while the store is in the company; deleted when the store is removed or its company deleted.
 
