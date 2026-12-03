@@ -207,6 +207,11 @@ class Pirkoo_Relay_Test extends Pirkoo_Test_Case {
 		$this->assertStringStartsWith( 'pirkoo_', $result['body']['code'] );
 	}
 
+	public function test_a_poke_collects_once_woocommerce_and_action_scheduler_are_loaded() {
+		$this->assertFalse( has_action( 'init', 'pirkoo_relay_front' ) );
+		$this->assertSame( 0, has_action( 'wp_loaded', 'pirkoo_relay_front' ) );
+	}
+
 	public function test_a_routes_rest_response_goes_back_as_its_data() {
 		$this->relay_store();
 		$result = pirkoo_relay_run(
