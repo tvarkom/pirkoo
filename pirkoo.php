@@ -76,7 +76,8 @@ add_action( 'admin_footer-update-core.php', 'pirkoo_white_label_updates_screen' 
 
 // Relay mode (includes/relay.php), for a store whose firewall blocks the app's requests: the app's
 // proof and poke on the home page, finishing the connection, and collecting every 5 minutes.
-add_action( 'init', 'pirkoo_relay_front', 0 );
+// After init: a poke's collection may schedule steps (Action Scheduler starts at init 1) and use WooCommerce.
+add_action( 'wp_loaded', 'pirkoo_relay_front', 0 );
 add_action( 'admin_post_pirkoo_relay', 'pirkoo_handle_relay' );
 // phpcs:ignore WordPress.WP.CronInterval.ChangeDetected -- A 5-minute schedule, used only by a store in relay mode.
 add_filter( 'cron_schedules', 'pirkoo_relay_schedules' );
