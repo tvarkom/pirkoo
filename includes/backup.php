@@ -9,7 +9,7 @@
  * Objects: db/<table>.<n>.sql.gz, the table's CREATE TABLE in its first part, then INSERTs of up
  * to PIRKOO_BACKUP_BATCH rows in primary-key order. Left out: transients, WooCommerce sessions,
  * Action Scheduler logs (their tables' structure is kept) and Pirkoo's own settings (the
- * connection secret).
+ * connection secret). Then, when the app asks for them, the files (includes/backup-files.php).
  *
  * Encryption (the app's internal/backup Frame format): "PKB1", then frames of at most 1 MiB, each
  * the 4-byte big-endian length of its ciphertext, a 24-byte nonce and the XChaCha20-Poly1305
@@ -290,19 +290,62 @@ function pirkoo_backup_upload( array &$job, $name, $plain, $key ) {
  */
 function pirkoo_backup_end( array $job, $ok, $error = '' ) {
 	delete_option( PIRKOO_BACKUP_JOB );
+	pirkoo_files_drop();
+	$summary = array(
+		'tables' => count( $job['tables'] ),
+		'rows'   => $job['rows'],
+		'bytes'  => $job['bytes'],
+	);
+	if ( isset( $job['phase'] ) && 'files' === $job['phase'] ) {
+		$summary['files']      = $job['files'];
+		$summary['file_bytes'] = $job['file_bytes'];
+		$summary['skipped']    = $job['skipped'];
+		$summary['too_big']    = $job['too_big'];
+	}
 	pirkoo_backup_post(
 		'/api/stores/backup/done',
 		array(
 			'backup'  => $job['id'],
 			'ok'      => $ok,
 			'error'   => $error,
-			'summary' => array(
-				'tables' => count( $job['tables'] ),
-				'rows'   => $job['rows'],
-				'bytes'  => $job['bytes'],
-			),
+			'summary' => $summary,
 		)
 	);
+}
+
+/**
+ * One step of the file phase: loads the previous manifest first, then backs files up; ends the
+ * job when every file is written.
+ *
+ * @param array<string, mixed> $job     The job.
+ * @param array<string, mixed> $answer  The app's answer to /job.
+ * @param string               $key     The store's key.
+ * @param float                $started When the step started.
+ * @return void
+ */
+function pirkoo_backup_files_step( array $job, array $answer, $key, $started ) {
+	$saved = $job;
+	if ( empty( $job['prev_ready'] ) ) {
+		$previous = isset( $answer['previous'] ) && is_array( $answer['previous'] ) ? $answer['previous'] : array();
+		$result   = pirkoo_files_prev_step( $job, $previous, $key, $started );
+		if ( 'more' !== $result && 'done' !== $result ) {
+			pirkoo_backup_retry( $saved, $result );
+			return;
+		}
+		$job['prev_ready'] = 'done' === $result;
+	}
+	$result = $job['prev_ready'] ? pirkoo_files_step( $job, $key, $started ) : 'more';
+	if ( 'more' !== $result && 'done' !== $result ) {
+		pirkoo_backup_retry( $saved, $result );
+		return;
+	}
+	$job['fails'] = 0;
+	if ( 'done' === $result ) {
+		pirkoo_backup_end( $job, true );
+		return;
+	}
+	update_option( PIRKOO_BACKUP_JOB, $job, false );
+	as_enqueue_async_action( PIRKOO_BACKUP_HOOK, array( (int) $job['id'] ), 'pirkoo' );
 }
 
 /**
@@ -316,9 +359,15 @@ function pirkoo_backup_step( $id ) {
 	if ( ! is_array( $job ) || (int) $job['id'] !== (int) $id ) {
 		return; // Replaced by a newer job, or ended.
 	}
-	list( $status, $answer ) = pirkoo_backup_post( '/api/stores/backup/job', array( 'backup' => $job['id'] ) );
+	$files = isset( $job['phase'] ) && 'files' === $job['phase'];
+	$ask   = array( 'backup' => $job['id'] );
+	if ( $files && empty( $job['prev_ready'] ) ) {
+		$ask['previous'] = true; // The previous backup's manifest parts.
+	}
+	list( $status, $answer ) = pirkoo_backup_post( '/api/stores/backup/job', $ask );
 	if ( 409 === $status || 404 === $status ) {
 		delete_option( PIRKOO_BACKUP_JOB ); // The app ended it.
+		pirkoo_files_drop();
 		return;
 	}
 	$key = 200 === $status && isset( $answer['key'] ) && is_string( $answer['key'] ) ? base64_decode( $answer['key'], true ) : false; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- the key.
@@ -327,9 +376,14 @@ function pirkoo_backup_step( $id ) {
 		return;
 	}
 	$started = microtime( true );
-	$sql     = '';
-	$saved   = $job; // Where this step started: a failed upload starts again from here.
-	$tables  = count( $job['tables'] );
+	if ( $files ) {
+		pirkoo_backup_files_step( $job, $answer, $key, $started );
+		sodium_memzero( $key );
+		return;
+	}
+	$sql    = '';
+	$saved  = $job; // Where this step started: a failed upload starts again from here.
+	$tables = count( $job['tables'] );
 	while ( $job['table'] < $tables && microtime( true ) - $started < PIRKOO_BACKUP_STEP ) {
 		$done = pirkoo_backup_rows( $job, $sql );
 		if ( $done ) {
@@ -356,7 +410,25 @@ function pirkoo_backup_step( $id ) {
 	}
 	sodium_memzero( $key );
 	$job['fails'] = 0;
-	if ( $job['table'] >= count( $job['tables'] ) ) {
+	if ( $job['table'] >= count( $job['tables'] ) && ! empty( $answer['files'] ) ) {
+		// The database is done; the files next, when the app asks for them.
+		$job = array_merge(
+			$job,
+			array(
+				'phase'      => 'files',
+				'prev'       => array(),
+				'prev_ready' => false,
+				'cursor'     => '',
+				'manifest'   => 0,
+				'files'      => 0,
+				'skipped'    => 0,
+				'seen'       => 0,
+				'file_bytes' => 0,
+				'too_big'    => false,
+				'big'        => null,
+			)
+		);
+	} elseif ( $job['table'] >= count( $job['tables'] ) ) {
 		pirkoo_backup_end( $job, true );
 		return;
 	}

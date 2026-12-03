@@ -40,6 +40,27 @@ class Pirkoo_Backup_Test extends Pirkoo_Test_Case {
 	 */
 	private $job_status = 200;
 
+	/**
+	 * Whether the fake app asks for files, and the previous backup's manifest parts it offers.
+	 *
+	 * @var bool
+	 */
+	private $files = false;
+
+	/**
+	 * The previous backup's objects the fake app offers, by name.
+	 *
+	 * @var array<string, string>
+	 */
+	private $previous = array();
+
+	/**
+	 * A folder of files to back up.
+	 *
+	 * @var string
+	 */
+	private $dir = '';
+
 	public function set_up() {
 		parent::set_up();
 		$this->connect_store( self::SECRET );
@@ -51,6 +72,10 @@ class Pirkoo_Backup_Test extends Pirkoo_Test_Case {
 
 	public function tear_down() {
 		remove_filter( 'pre_http_request', array( $this, 'fake_backup_app' ), 0 );
+		remove_all_filters( 'pirkoo_backup_file_roots' );
+		if ( '' !== $this->dir ) {
+			$this->remove_dir( $this->dir );
+		}
 		delete_option( PIRKOO_BACKUP_JOB );
 		parent::tear_down();
 	}
@@ -67,7 +92,9 @@ class Pirkoo_Backup_Test extends Pirkoo_Test_Case {
 		$path   = (string) wp_parse_url( $url, PHP_URL_PATH );
 		$answer = null;
 		$status = 200;
-		if ( 0 === strpos( $path, '/bucket/' ) ) {
+		if ( 0 === strpos( $path, '/prev/' ) ) {
+			$answer = $this->previous[ substr( $path, strlen( '/prev/' ) ) ];
+		} elseif ( 0 === strpos( $path, '/bucket/' ) ) {
 			$this->bucket[ substr( $path, strlen( '/bucket/' ) ) ] = $args['body'];
 			$answer = '';
 		} elseif ( 0 === strpos( $path, '/api/stores/backup/' ) ) {
@@ -75,7 +102,19 @@ class Pirkoo_Backup_Test extends Pirkoo_Test_Case {
 			switch ( substr( $path, strlen( '/api/stores/backup/' ) ) ) {
 				case 'job':
 					$status = $this->job_status;
-					$answer = array( 'key' => base64_encode( $this->key ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+					$answer = array(
+						'key'   => base64_encode( $this->key ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+						'files' => $this->files,
+					);
+					if ( ! empty( $body['previous'] ) ) {
+						$answer['previous'] = array();
+						foreach ( array_keys( $this->previous ) as $name ) {
+							$answer['previous'][] = array(
+								'name' => $name,
+								'url'  => PIRKOO_APP_URL . '/prev/' . $name,
+							);
+						}
+					}
 					break;
 				case 'upload':
 					$answer = array( 'url' => PIRKOO_APP_URL . '/bucket/' . $body['name'] . '?X-Amz-Signature=x' );
@@ -194,5 +233,148 @@ class Pirkoo_Backup_Test extends Pirkoo_Test_Case {
 		pirkoo_backup_step( 8 );
 		$this->assertFalse( get_option( PIRKOO_BACKUP_JOB ) );
 		$this->assertSame( array(), $this->bucket );
+	}
+
+	/**
+	 * Removes a folder and what's in it.
+	 *
+	 * @param string $dir The folder.
+	 * @return void
+	 */
+	private function remove_dir( $dir ) {
+		foreach ( (array) scandir( $dir ) as $entry ) {
+			if ( '.' === $entry || '..' === $entry ) {
+				continue;
+			}
+			$path = $dir . '/' . $entry;
+			if ( is_dir( $path ) && ! is_link( $path ) ) {
+				$this->remove_dir( $path );
+			} else {
+				unlink( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+			}
+		}
+		rmdir( $dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+	}
+
+	/**
+	 * Runs backup id to its end.
+	 *
+	 * @param int $id The backup.
+	 * @return void
+	 */
+	private function run_backup( $id ) {
+		pirkoo_backup_start( $id );
+		for ( $i = 0; $i < 300; $i++ ) {
+			if ( false === get_option( PIRKOO_BACKUP_JOB ) ) {
+				break;
+			}
+			pirkoo_backup_step( $id );
+		}
+		$this->assertFalse( get_option( PIRKOO_BACKUP_JOB ), 'the job ended' );
+	}
+
+	/**
+	 * The manifest of the bucket's backup: its lines by path.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function manifest() {
+		$files = array();
+		foreach ( $this->bucket as $name => $body ) {
+			if ( 0 !== strpos( $name, 'files/manifest.' ) ) {
+				continue;
+			}
+			foreach ( explode( "\n", trim( gzdecode( $this->decrypt( $body, $name ) ) ) ) as $line ) {
+				$entry                = json_decode( $line, true );
+				$files[ $entry['p'] ] = $entry;
+			}
+		}
+		return $files;
+	}
+
+	/**
+	 * A file's contents as the backup has them, from its blobs.
+	 *
+	 * @param array<string, mixed>  $entry Its manifest line.
+	 * @param array<string, string> $blobs The blobs, by object name.
+	 * @return string
+	 */
+	private function contents( array $entry, array $blobs ) {
+		$out = '';
+		foreach ( $entry['c'] as $chunk ) {
+			$name = 'blobs/' . $chunk[0];
+			$this->assertArrayHasKey( $name, $blobs );
+			$out .= substr( gzdecode( $this->decrypt( $blobs[ $name ], $name ) ), $chunk[1], $chunk[2] );
+		}
+		return $out;
+	}
+
+	public function test_files_are_backed_up_once_and_a_night_uploads_only_what_changed() {
+		$this->dir = get_temp_dir() . 'pirkoo-files-' . wp_generate_password( 8, false );
+		mkdir( $this->dir . '/uploads/2026', 0777, true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir
+		mkdir( $this->dir . '/cache' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir
+		$big = random_bytes( PIRKOO_FILES_PACK ) . random_bytes( 1000 );
+		file_put_contents( $this->dir . '/a.txt', 'first' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		file_put_contents( $this->dir . '/uploads/2026/photo.jpg', 'jpeg bytes' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		file_put_contents( $this->dir . '/uploads/2026/copy.jpg', 'jpeg bytes' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		file_put_contents( $this->dir . '/big.bin', $big ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		file_put_contents( $this->dir . '/cache/page.html', 'cached' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		add_filter(
+			'pirkoo_backup_file_roots',
+			function () {
+				return array( 'wp-content' => $this->dir );
+			}
+		);
+		$this->files = true;
+
+		$this->run_backup( 11 );
+		$end = end( $this->told );
+		$this->assertTrue( $end['ok'] );
+		$this->assertSame( 4, $end['summary']['files'] );
+		$files = $this->manifest();
+		$this->assertSame( array( 'wp-content/a.txt', 'wp-content/big.bin', 'wp-content/uploads/2026/copy.jpg', 'wp-content/uploads/2026/photo.jpg' ), array_keys( $files ), 'in the walk\'s order, without the cache' );
+		$blobs = array_filter(
+			$this->bucket,
+			function ( $name ) {
+				return 0 === strpos( $name, 'blobs/' );
+			},
+			ARRAY_FILTER_USE_KEY
+		);
+		$this->assertSame( 'first', $this->contents( $files['wp-content/a.txt'], $blobs ) );
+		$this->assertSame( $big, $this->contents( $files['wp-content/big.bin'], $blobs ) );
+		$this->assertCount( 2, $files['wp-content/big.bin']['c'], 'a big file in pieces' );
+		$this->assertSame( $files['wp-content/uploads/2026/photo.jpg']['h'], $files['wp-content/uploads/2026/copy.jpg']['h'] );
+		$this->assertSame( hash_hmac( 'sha256', 'first', $this->key ), $files['wp-content/a.txt']['h'] );
+		$refs = array();
+		foreach ( $this->told as $told ) {
+			if ( 'refs' === $told['call'] ) {
+				$refs = array_merge( $refs, $told['blobs'] );
+			}
+		}
+		$this->assertEqualsCanonicalizing( array_map( 'basename', array_keys( $blobs ) ), array_unique( $refs ), 'the app is told every blob the manifest names' );
+
+		// The next night: one file changed; the rest reuses the blobs.
+		$this->previous = array();
+		foreach ( $this->bucket as $name => $body ) {
+			if ( 0 === strpos( $name, 'files/' ) ) {
+				$this->previous[ $name ] = $body;
+			}
+		}
+		$before       = $blobs;
+		$this->bucket = array();
+		$this->told   = array();
+		file_put_contents( $this->dir . '/a.txt', 'second' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		$this->run_backup( 12 );
+		$new = array_filter(
+			array_keys( $this->bucket ),
+			function ( $name ) {
+				return 0 === strpos( $name, 'blobs/' );
+			}
+		);
+		$this->assertCount( 1, $new, 'only the changed file is uploaded' );
+		$files = $this->manifest();
+		$this->assertSame( 'second', $this->contents( $files['wp-content/a.txt'], $this->bucket ) );
+		$this->assertSame( $big, $this->contents( $files['wp-content/big.bin'], $before ) );
+		$this->assertFalse( pirkoo_restore_has( PIRKOO_FILES_PREV ), 'the working table is dropped' );
 	}
 }
