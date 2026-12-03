@@ -419,6 +419,7 @@ function pirkoo_full_files( array $job ) {
 		}
 	}
 	$rows = $take;
+
 	list( $status, $answer ) = pirkoo_backup_post(
 		'/api/stores/backup/restore/blobs',
 		array(
