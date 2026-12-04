@@ -3,7 +3,7 @@ Pirkoo
 
 The terms for using Pirkoo (Multi-Store WooCommerce Manager): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
 
-Last updated: 3 December 2026 (version 0.4.13). The deletions after a store is disconnected and after a paid plan ends apply from 1 January 2027.
+Last updated: 4 December 2026 (version 0.4.14). The deletions after a store is disconnected and after a paid plan ends apply from 1 January 2027.
 
 Who we are
 ----------
@@ -31,7 +31,7 @@ For the WooCommerce stores your company connects, Pirkoo:
 
 * from Pirkoo 0.13, backs up a store's WordPress database every night, encrypted, keeps each backup 30 days, and lets an Owner or Admin download it; from Pirkoo 0.15, the backup also holds the site's files (wp-content, wp-config.php and .htaccess). From Pirkoo 0.14 an Owner or Admin can restore deleted orders, coupons and customers from a backup, and from 0.15 the store's setup, its content, or the whole site. A backup is a copy taken at one moment: changes made after it aren't in it, and we can't promise that every backup completes. Restoring puts back what was in the backup and replaces what changed since; Pirkoo shows what will change and takes a new backup before restoring the whole site, but your company decides to restore and is responsible for checking the result;
 
-* prepares a monthly report of each store and, when an Owner or Admin sends it, emails it to the store's Customers and the addresses your company adds, under your company's name. Your company is responsible for having the right to email the people it adds.
+* prepares a client report of each store, of the month before on the 1st of each month and of any other period an Owner or Admin chooses, and, when an Owner or Admin sends it, emails it to the store's Customers and the addresses your company adds, under your company's name. Your company is responsible for having the right to email the people it adds.
 
 Our scanner and monitors load your store's public pages like a visitor would. The plugin sends data it reads on your store's server, including the store's business context, a profile of one checkout page load and the records above. What is collected, why, who else processes it and how long it's kept is described in our Privacy Policy (https://pirkoo.com/privacy/, also shipped with the plugin), which is part of how the service works.
 
