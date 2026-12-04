@@ -1,10 +1,10 @@
-=== Pirkoo – Multi-Store WooCommerce Manager – Monitoring & Reports ===
+=== Pirkoo – Multi-Store WooCommerce Manager for Agencies ===
 Contributors: tvarkom
 Tags: woocommerce, multi-store, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.16.1
+Stable tag: 0.16.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,42 +105,6 @@ Or start in the app: **Add a store** at app.pirkoo.com checks the store, opens i
 
 👉 **[Start your free trial](https://app.pirkoo.com/signup)**
 
-== External services ==
-
-The technical details of what the plugin sends, when and why.
-
-This plugin connects your store to Pirkoo (https://app.pirkoo.com), run by MB TVARKOM SOFTWARE (Lithuania). Nothing is sent until an administrator clicks **Connect to Pirkoo** (on the Plugins screen, or on the plugin's Connect to Pirkoo page that app.pirkoo.com opens when the store is added there) and confirms on app.pirkoo.com, right under a list of what is collected, which accepts Pirkoo's Privacy Policy. Opening that page sends nothing; its button sends the browser to app.pirkoo.com with the one-time code and the app's setup token, unchanged.
-
-Once connected, app.pirkoo.com sends requests signed with a secret shared only with your store to the plugin's routes (`/wp-json/pirkoo/v1/`), and the plugin answers with:
-
-* **Scans** (once a day at night in your store's timezone, and when you ask): store settings and versions, database and server figures, background task health, site and security checks, order and sales counts for the last 30 days, and a profile of one checkout page load (nothing is ordered). Never customers' details, option contents, task arguments or payment settings.
-* **WordPress management** (once a day, and when you open those pages): WordPress's version and each installed plugin and theme with their updates, and the PHP errors of the last 7 days, with emails, IP addresses and links removed. A plugin or theme update runs only when an Owner or Admin clicks Update; WordPress itself is never updated from Pirkoo. From 0.6, an Owner or Admin can also install and activate one of the WordPress.org plugins Pirkoo recommends (only those): the plugin downloads it from WordPress.org (`https://api.wordpress.org/plugins/info/` and `https://downloads.wordpress.org/`), as Plugins → Add New does.
-* **Store records** (the last 12 months when you connect, then what changed, daily): orders with the customer's billing and shipping names, email, phone, company and addresses, the order's notes, the note written at checkout and its custom fields; registered customers; products, variations, categories and coupons. Never IP addresses, browser details, payment details or custom fields whose names suggest secrets. Pirkoo processes this data on your behalf and keeps orders 12 months; ask privacy@pirkoo.com for a data processing agreement. From 0.16, app.pirkoo.com also asks for one order or registered customer, as the daily copy sends it, when someone opens its page in Pirkoo, and no longer keeps the phone numbers, street addresses, notes and custom fields it reads that way.
-
-**White label** (from 0.7): app.pirkoo.com also sends the name, description, author, author address and logo address your company set for the plugin, or that it should be hidden, and the plugin shows itself that way on the Plugins screen and Dashboard → Updates. From 0.8, when your company uses the app on its own domain, it also sends that domain's address, and the plugin's Open link on the Plugins screen points there. Nothing is sent back. Disconnecting removes it.
-
-**Content slots** (from 0.11): when the agency sets up content editing in Pirkoo, the plugin can change the content slots (the `[pirkoo_slot]` shortcode and the Elementor Pro "Pirkoo slot" tag) the agency chose, and adds uploaded images to the media library. It changes nothing else on the site, and never deletes an image. app.pirkoo.com sends the slot's new text, or the image with its alt text; the plugin answers the slots' names, texts and images' addresses. Uninstalling removes the slots but keeps the images in the media library.
-
-**Menus** (from 0.11): when the agency's team or client changes a menu in Pirkoo, the plugin changes the site's classic WordPress menus (Appearance → Menus): their items' titles, order and nesting, removing items, and adding links to existing pages, products, product categories or a web address. It never creates or changes pages. app.pirkoo.com sends the menu's items; the plugin answers the menus' names, items, where they're shown, and the titles and addresses of pages, products and categories found by a search.
-
-**Backups** (from 0.13): every night, and when an Owner or Admin asks, the plugin exports the store's WordPress database, compresses and encrypts it on the store with a key app.pirkoo.com keeps for the store, and uploads it straight to Pirkoo's storage in the EU (Hetzner), through upload addresses app.pirkoo.com gives it for each file. From 0.15 it also backs up the site's files (wp-content, wp-config.php and .htaccess; caches, other backup plugins' archives and upgrade folders are left out), encrypted the same way; a file that hasn't changed is uploaded once and reused. Pirkoo keeps each backup 30 days.
-
-**Restore** (from 0.14): when an Owner or Admin asks to restore store data from a backup, the plugin downloads that backup's database files from Pirkoo's storage through addresses app.pirkoo.com gives it, decrypts them on the store into temporary tables, and sends app.pirkoo.com only how many orders, refunds, coupons and customers are missing and how many products' stock differs. Nothing changes until someone confirms in Pirkoo; then the plugin adds back the missing records, never replacing one the store still has, puts stock back only if asked, sends the counts of what it added, and deletes the temporary tables.
-
-From 0.15 an Owner or Admin can also restore the store setup (settings, tax rates, shipping zones) or content (posts, pages, products, categories and menus) that changed or were deleted since the backup: the plugin sends app.pirkoo.com the names of the settings and the titles of the items that differ, with the settings' old and new values (values that look like passwords, keys or tokens are hidden), and puts back only what someone picks. Or the whole site: the plugin sends only how many tables and files the backup has and how many files differ; once someone confirms by typing the store's address, Pirkoo takes a new backup first, then the plugin swaps in the backup's tables at once and writes only the files that differ, each checked against its hash. The site's address, Pirkoo's connection, wp-config.php and Pirkoo's own folder stay as they are; tables and files added since the backup are kept.
-
-In relay mode (only for a store whose firewall blocks Pirkoo, and only if an administrator accepts it), the plugin fetches the same requests from app.pirkoo.com and sends back the same answers, every 5 minutes.
-
-Without the plugin, app.pirkoo.com checks your home page every 5 minutes, reads up to 200 of your public pages once a week for broken links, and once a day sends only your home page's address to Google PageSpeed Insights (terms: https://developers.google.com/terms, privacy: https://policies.google.com/privacy). Vulnerabilities come from Wordfence Intelligence's public list (https://www.wordfence.com/threat-intel/); nothing about your store is sent to Wordfence.
-
-For its core files check, the plugin asks WordPress.org (`https://api.wordpress.org/core/checksums/1.0/`) for the official checksums of your WordPress version and language, as WordPress does for its own updates. WordPress.org's privacy policy: https://wordpress.org/about/privacy/
-
-To stop, click **Disconnect from Pirkoo** on the Plugins screen (**Disconnect** when the plugin shows under your agency's name; when it's hidden there, turn off hiding in Pirkoo's Settings → White label first, or deactivate it with WP-CLI). Uninstalling deletes the plugin's settings, secret and data from your store; to have Pirkoo's copies deleted sooner than their retention periods, email privacy@pirkoo.com.
-
-* Privacy Policy, with everything collected and how long it's kept: https://pirkoo.com/privacy/ (also shipped with the plugin, `legal/privacy-policy.txt`)
-* Terms of Use: https://pirkoo.com/terms/ (also shipped with the plugin, `legal/terms-of-use.txt`)
-* White Label Data Processing Addendum, for companies that use the app on their own domain: https://pirkoo.com/white-label-dpa/ (also shipped with the plugin, `legal/white-label-addendum.txt`)
-
 == Frequently Asked Questions ==
 
 = How is the health score worked out? =
@@ -178,6 +142,9 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
 == Changelog ==
+
+= 0.16.2 =
+* New name on WordPress.org: Pirkoo – Multi-Store WooCommerce Manager for Agencies, and a new banner. No code changes.
 
 = 0.16.1 =
 * The Terms of Use (version 0.4.14) and the Privacy Policy shipped with the plugin describe client reports, which an agency can now prepare for any period it chooses, not only the month before.
@@ -306,7 +273,7 @@ Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnos
 * The scan also sends the site's WordPress environment type, so a staging copy isn't marked down for blocking search engines or showing debug output.
 * The store pipeline: every check as a coloured job, with what was measured and its reference.
 * New checks: compression, WordPress and theme updates, debug output, search engine visibility, MyISAM tables and character set, expired transients, administrators and the file editor; upload limit, PHP extensions, disk space, server load and memory; paused plugins, fatal errors, automatic updates and permalinks; database latency and clutter; core files against WordPress.org's checksums, readable files, wp-config.php permissions, an "admin" username and open registration.
-* Each scan now sends more store data (business context and a profile of one checkout page load), plus the site checks above, listed under External services; the plugin keeps a small table of daily shop totals.
+* Each scan now sends more store data (business context and a profile of one checkout page load), plus the site checks above, listed in the Privacy Policy; the plugin keeps a small table of daily shop totals.
 
 = 0.1.0 =
 * First release: scan on demand (once a week), and a dashboard with the score, the points lost, server response, homepage weight, database and server figures, HTTPS and email records, and the score over time.
