@@ -758,7 +758,7 @@ function pirkoo_order_set_payment( WC_Order $order, array $params, $by ) {
 		return new WP_Error( 'pirkoo_invalid_payment', 'Send whether the order is paid.', array( 'status' => 400 ) );
 	}
 	if ( $params['paid'] ) {
-		if ( ! $order->get_date_paid() ) {
+		if ( 0 === pirkoo_sync_time( $order->get_date_paid() ) ) {
 			$order->payment_complete();
 			// payment_complete() records the date on a gateway payment; a manual order may come
 			// back without one, so the date is set here too.

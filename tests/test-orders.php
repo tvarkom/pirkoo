@@ -417,7 +417,7 @@ class Pirkoo_Orders_Test extends Pirkoo_Test_Case {
 			)
 		);
 		$this->assertSame( 401, $response->get_status() );
-		$this->assertEmpty( wc_get_order( $order->get_id() )->get_date_paid() );
+		$this->assertSame( 0, pirkoo_sync_time( wc_get_order( $order->get_id() )->get_date_paid() ) );
 	}
 
 	public function test_coupons_add_and_remove_and_recalculate() {
@@ -439,7 +439,7 @@ class Pirkoo_Orders_Test extends Pirkoo_Test_Case {
 		$this->assertContains( strtolower( $coupon->get_code() ), array_map( 'strtolower', wc_get_order( $order->get_id() )->get_coupon_codes() ) );
 		$notes = wc_get_order_notes( array( 'order_id' => $order->get_id() ) );
 		$text  = implode( "\n", wp_list_pluck( $notes, 'content' ) );
-		$this->assertStringContainsString( 'Coupon SCARF10 added in Pirkoo by Maria', $text );
+		$this->assertStringContainsString( 'Coupon ' . $coupon->get_code() . ' added in Pirkoo by Maria', $text );
 
 		$removed = $this->send(
 			'/pirkoo/v1/orders',
@@ -515,7 +515,7 @@ class Pirkoo_Orders_Test extends Pirkoo_Test_Case {
 		);
 		$this->assertSame( 200, $paid->get_status() );
 		$order = wc_get_order( $order->get_id() );
-		$this->assertNotEmpty( $order->get_date_paid() );
+		$this->assertNotSame( 0, pirkoo_sync_time( $order->get_date_paid() ) );
 		$this->assertSame( 'processing', $order->get_status() );
 		$notes = wc_get_order_notes( array( 'order_id' => $order->get_id() ) );
 		$text  = implode( "\n", wp_list_pluck( $notes, 'content' ) );
@@ -531,7 +531,7 @@ class Pirkoo_Orders_Test extends Pirkoo_Test_Case {
 			)
 		);
 		$this->assertSame( 200, $unpaid->get_status() );
-		$this->assertEmpty( wc_get_order( $order->get_id() )->get_date_paid() );
+		$this->assertSame( 0, pirkoo_sync_time( wc_get_order( $order->get_id() )->get_date_paid() ) );
 
 		$fulfilled = $this->send(
 			'/pirkoo/v1/orders',
@@ -545,7 +545,7 @@ class Pirkoo_Orders_Test extends Pirkoo_Test_Case {
 		$this->assertSame( 200, $fulfilled->get_status() );
 		$order = wc_get_order( $order->get_id() );
 		$this->assertSame( 'completed', $order->get_status() );
-		$this->assertNotEmpty( $order->get_date_completed() );
+		$this->assertNotSame( 0, pirkoo_sync_time( $order->get_date_completed() ) );
 
 		$unfulfilled = $this->send(
 			'/pirkoo/v1/orders',
@@ -559,7 +559,7 @@ class Pirkoo_Orders_Test extends Pirkoo_Test_Case {
 		$this->assertSame( 200, $unfulfilled->get_status() );
 		$order = wc_get_order( $order->get_id() );
 		$this->assertSame( 'processing', $order->get_status() );
-		$this->assertEmpty( $order->get_date_completed() );
+		$this->assertSame( 0, pirkoo_sync_time( $order->get_date_completed() ) );
 	}
 
 	public function test_refunds_partial_and_full_and_refuse_more() {
@@ -618,6 +618,7 @@ class Pirkoo_Orders_Test extends Pirkoo_Test_Case {
 				'order_id' => $order->get_id(),
 				'modified' => $this->seen( $order ),
 				'amount'   => '1.00',
+				'reason'   => 'Already refunded',
 			)
 		);
 		$this->assertSame( 400, $nothing->get_status() );
