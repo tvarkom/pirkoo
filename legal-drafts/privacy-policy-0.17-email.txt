@@ -1,0 +1,22 @@
+DRAFT — Pirkoo Privacy Policy update email
+
+Status: not sent. Send only after the lawyer's review, the owner's approval and the new policy is
+published at https://pirkoo.com/privacy/. Audience: all active Pirkoo account holders (agency
+users), not shoppers. The owner approves the final text and the send.
+
+Subject: Pirkoo's Privacy Policy is being updated
+
+Hello,
+
+We are updating Pirkoo's Privacy Policy to describe the records you can now change from
+app.pirkoo.com: a store's orders, customers, coupons and products, the history Pirkoo keeps of
+those changes, and refunds recorded in WooCommerce. The new policy takes effect on [DATE] and is at
+https://pirkoo.com/privacy/.
+
+The data Pirkoo collects from a store and how it is processed on the store's behalf are unchanged;
+the policy now describes the changes the app sends back to the store as well.
+
+If you have a question about your data, write to privacy@pirkoo.com.
+
+Thank you,
+tvarkom
