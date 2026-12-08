@@ -241,6 +241,7 @@ function pirkoo_relay_run( array $task ) {
 		'/menus'       => 'pirkoo_rest_menus',
 		'/order'       => 'pirkoo_rest_order',
 		'/stock'       => 'pirkoo_rest_stock',
+		'/customer'    => 'pirkoo_rest_customer',
 		'/record'      => 'pirkoo_rest_record',
 		'/backup'      => 'pirkoo_rest_backup',
 	);
