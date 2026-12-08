@@ -3,7 +3,7 @@ Pirkoo
 
 What personal data Pirkoo handles (the app at app.pirkoo.com, the WooCommerce plugin that connects your store to it, and the website pirkoo.com), why, who processes it for us and how long we keep it. Pirkoo is made by tvarkom.
 
-Last updated: 4 December 2026
+Last updated: 8 December 2026
 
 Who we are
 ----------
@@ -93,7 +93,18 @@ From Pirkoo 0.4, so the people in the company a store is connected to can see it
 
 For the shoppers' data in these records, the store is the data controller and we process it on the store's behalf, under the store's instructions, only to show it to the people in the store's company on app.pirkoo.com: we don't contact shoppers, combine their data across stores, use it for our statistics or share it with anyone but the providers below. Stores that need a data processing agreement can ask for one at privacy@pirkoo.com. Shoppers with a request about their data should contact the store; we help the store answer it.
 
-Changing orders and stock. From Pirkoo 0.12, a company's Owners and Admins, and the Customers it allows, can change a connected store's orders in the app (the status, notes, the items of an order not yet completed, and the billing and shipping details; not refunds), and its Owners, Admins and Members, and the Customers it allows, can change products' stock. The change passes through our servers to the store's WordPress, where the plugin makes it with WooCommerce as if it were made in wp-admin: WooCommerce may email the shopper (for example about a new status, or a note written to the shopper), and the plugin adds a private note to the order with the email address of the person who changed its status or wrote a note. We keep a history of each change (who made it, when, which order or product, and what changed: the old and new status, items, stock or address; not a note's text) so that it can be undone, and tell the company's Owners and Admins about the changes its Customers made in its activity emails. The shoppers' data in this history is processed on the store's behalf, as above.
+Changing records from the app. From Pirkoo 0.17, the people in a company, and the Customers it allows, can change a connected store's orders, customers, coupons and products in the app, within the limits the company sets:
+
+* Orders: create a manual order; change the status, notes, items not yet completed, billing and shipping details, coupons, totals, payment and fulfillment; record a refund; move the order to the trash or delete it. A refund is recorded in WooCommerce with its reason and without contacting the payment gateway or using card details: Pirkoo does not move the money.
+* Customers: change an existing customer and their contact and billing and shipping details. Creating or deleting a customer, or a WordPress account for them, is not offered.
+* Coupons: create, change or delete a coupon, including its code, discount type and amount, expiry, usage and spend limits, and product and category restrictions.
+* Products: change an existing simple or variable product, including its price, stock, descriptions, existing categories and tags, pictures chosen from the store's media library, attributes and existing variations. Creating or deleting a product or a variation, and creating new tags, are not offered. Pirkoo does not upload pictures to the store.
+
+Owners and Admins can make every change above, including creating a manual order or a coupon and recording a refund. Members edit existing orders and products and an existing coupon's expiry and usage limits. The Customers the company allows do the same on their stores and change an existing customer's contact details and addresses. Creating or deleting customers or products, adding variations and creating tags are not offered to anyone.
+
+The change passes through our servers to the store's WordPress, where the plugin makes it with WooCommerce as if it were made in wp-admin. WooCommerce may email the shopper (for example about a new status, a note written to the shopper or a refund). The plugin adds a private note to the order with the email address of the person who made the change. The app records each change in the company's activity log, which its Owners and Admins can see.
+
+We keep a history of each order and product change (who made it, when, which record, and what changed: for an order the old and new status, items, totals, payment or fulfillment and the refund's amount and reason; for a product its old and new details, stock, price, pictures and variations) so that it can be shown in the record's history and, where the app offers it, undone. We keep a log of customer and coupon changes (who made it, when, which record and action; for a coupon its code; for a customer the record number; not the customer's contact details or a coupon's value). Changes to orders and stock made by a Customer are also in the activity emails the app sends to the company's Owners and Admins, as before. The shoppers' data in these records and histories is processed on the store's behalf, as above.
 
 We delete orders and their refunds 12 months after the order was placed. Customers, products and coupons stay in our copy until the store is removed from the company or the company is deleted, which deletes all of the store's records; one deleted on the store afterwards isn't removed from our copy by itself. Disconnecting a store stops the daily copy and keeps what was copied until then, but what identifies its shoppers (names, email addresses, phone numbers, companies and addresses, and the Customers page) is hidden from everyone in the company at once, and shown again if the company connects the store again. From 1 January 2027, if the store isn't connected to the company again within 30 days, we delete what identifies its shoppers: its customer records, and the names, contact details, addresses, notes and custom fields of its orders; the orders' amounts stay for the reports.
 
@@ -228,7 +239,7 @@ These periods are applied automatically by our software:
 
 * WordPress inventory and update log: while the store is in the company. Uptime checks: 30 days; uptime incidents: 12 months after they ended. Performance tests: 12 months. Broken links: the store's last 5 weekly checks. All of them are deleted when the store is removed or its company deleted.
 
-* Order and stock changes made in the app: 12 months after the change; an address change, when the shopper's data is erased (above); all deleted when the store is removed or its company deleted.
+* Changes made in the app to a store's orders, products, customers and coupons, and the activity log entries for them: 12 months after the change; an address change, when the shopper's data is erased (above); all deleted when the store is removed or its company is deleted. The app's copy of the customer, product or coupon itself follows "Store records" above.
 
 * Store backups: 30 days after each backup. When a store is removed from its company or the company is deleted, the store's key is deleted at once, so its backups can no longer be read, and the backups themselves within a day.
 
