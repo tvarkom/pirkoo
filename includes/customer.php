@@ -271,7 +271,8 @@ function pirkoo_customer_create( array $params ) {
 		}
 		$customer->save();
 	} catch ( WC_Data_Exception $e ) {
-		return new WP_Error( 'pirkoo_invalid_customer', $e->getMessage(), array( 'status' => 400 ) );
+		// Generic: WooCommerce's message may name a field value, which isn't logged.
+		return new WP_Error( 'pirkoo_invalid_customer', 'The customer could not be saved.', array( 'status' => 400 ) );
 	} finally {
 		pirkoo_customer_emails( false );
 	}
@@ -311,7 +312,8 @@ function pirkoo_customer_update( WC_Customer $customer, array $params ) {
 		}
 		$customer->save();
 	} catch ( WC_Data_Exception $e ) {
-		return new WP_Error( 'pirkoo_invalid_customer', $e->getMessage(), array( 'status' => 400 ) );
+		// Generic: WooCommerce's message may name a field value, which isn't logged.
+		return new WP_Error( 'pirkoo_invalid_customer', 'The customer could not be saved.', array( 'status' => 400 ) );
 	} finally {
 		pirkoo_customer_emails( false );
 	}
