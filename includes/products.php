@@ -202,6 +202,7 @@ function pirkoo_product_edit( WC_Product $product ) {
 	}
 	$variations = array();
 	if ( $product instanceof WC_Product_Variable ) {
+		$names = pirkoo_product_attribute_names( $product );
 		foreach ( $product->get_children() as $child_id ) {
 			$child = wc_get_product( $child_id );
 			if ( ! $child instanceof WC_Product_Variation ) {
@@ -209,7 +210,7 @@ function pirkoo_product_edit( WC_Product $product ) {
 			}
 			$variation_attributes = array();
 			foreach ( $child->get_variation_attributes( false ) as $name => $value ) {
-				$variation_attributes[ (string) $name ] = (string) $value;
+				$variation_attributes[ $names[ (string) $name ] ?? (string) $name ] = (string) $value;
 			}
 			$variations[] = array(
 				'id'             => $child->get_id(),
@@ -252,6 +253,23 @@ function pirkoo_product_edit( WC_Product $product ) {
 		'permalink'         => 'publish' === $product->get_status() ? (string) get_permalink( $product->get_id() ) : '',
 		'modified'          => pirkoo_sync_time( $product->get_date_modified() ),
 	);
+}
+
+/**
+ * The attributes' stored keys → the names the product gives them: WooCommerce stores a custom
+ * attribute under sanitize_title(name) ("size"), while the form and its variations use "Size".
+ *
+ * @param WC_Product $product The product.
+ * @return array<string, string>
+ */
+function pirkoo_product_attribute_names( WC_Product $product ) {
+	$names = array();
+	foreach ( $product->get_attributes() as $key => $attribute ) {
+		if ( $attribute instanceof WC_Product_Attribute ) {
+			$names[ (string) $key ] = $attribute->get_name();
+		}
+	}
+	return $names;
 }
 
 /**
@@ -776,7 +794,12 @@ function pirkoo_product_apply_variations( WC_Product $product, array $variations
 			continue;
 		}
 		$child->set_parent_id( $product->get_id() );
-		$child->set_attributes( $variation['attributes'] );
+		$attributes = array();
+		foreach ( $variation['attributes'] as $name => $value ) {
+			// WooCommerce stores a variation attribute under the parent attribute's sanitized key.
+			$attributes[ sanitize_title( $name ) ] = $value;
+		}
+		$child->set_attributes( $attributes );
 		$child->set_sku( $variation['sku'] );
 		$child->set_regular_price( $variation['regular_price'] );
 		$child->set_sale_price( $variation['sale_price'] );
@@ -1004,9 +1027,14 @@ function pirkoo_product_variations( $value, array $attributes, $product ) {
 			}
 		}
 	}
-	$seen = array();
+	$names = $product instanceof WC_Product ? pirkoo_product_attribute_names( $product ) : array();
+	$seen  = array();
 	foreach ( $children as $child_id => $child ) {
-		$seen[ (string) $child_id ] = pirkoo_product_variation_key( $child->get_variation_attributes( false ) );
+		$attributes = array();
+		foreach ( $child->get_variation_attributes( false ) as $name => $value ) {
+			$attributes[ $names[ (string) $name ] ?? (string) $name ] = (string) $value;
+		}
+		$seen[ (string) $child_id ] = pirkoo_product_variation_key( $attributes );
 	}
 	// A variation deleted in the same save frees its SKU for a new one.
 	$deleting = array();

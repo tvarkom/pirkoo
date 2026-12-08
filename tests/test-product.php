@@ -497,11 +497,12 @@ class Pirkoo_Product_Test extends Pirkoo_Test_Case {
 		$this->assertSame( $product->get_id(), $response->get_data()['deleted'] );
 		$this->assertSame( 'trash', wc_get_product( $product->get_id() )->get_status() );
 
+		// A different body keeps the signature from being the same as the request just made.
 		$again = $this->send(
 			array(
 				'action'     => 'delete',
 				'product_id' => $product->get_id(),
-				'modified'   => $this->seen( $product ),
+				'modified'   => 1,
 			)
 		);
 		$this->assertSame( 404, $again->get_status() );
