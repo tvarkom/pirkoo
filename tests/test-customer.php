@@ -220,121 +220,60 @@ class Pirkoo_Customer_Test extends Pirkoo_Test_Case {
 		$this->assertSame( 'Vilnius', $customer->get_billing_city() );
 	}
 
-	public function test_create_needs_an_explicit_account_and_sends_no_email() {
-		$sent   = array();
-		$record = function ( $pre, $atts ) use ( &$sent ) {
-			$sent[] = $atts;
-			return true;
-		};
-		add_filter( 'pre_wp_mail', $record, 10, 2 );
-		try {
-			$refused = $this->send(
-				array(
-					'action' => 'create',
-					'email'  => 'new@example.com',
-				)
-			);
-			$this->assertSame( 400, $refused->get_status() );
-			$this->assertSame( 'pirkoo_account_required', $refused->get_data()['code'] );
-
-			$response = $this->send(
-				array(
-					'action'     => 'create',
-					'account'    => true,
-					'first_name' => 'Nora',
-					'last_name'  => 'New',
-					'email'      => 'new@example.com',
-					'billing'    => array(
-						'first_name' => 'Nora',
-						'company'    => 'Studio',
-						'phone'      => '+370 600 22222',
-						'address_1'  => 'Pilies g. 1',
-						'city'       => 'Vilnius',
-						'country'    => 'LT',
-					),
-				)
-			);
-		} finally {
-			remove_filter( 'pre_wp_mail', $record, 10 );
-		}
-		$this->assertSame( 200, $response->get_status() );
-		$data     = $response->get_data();
-		$customer = $data['customer'];
-		$this->assertGreaterThan( 0, $customer['id'] );
-		$this->assertArrayNotHasKey( 'password', $customer );
-		$this->assertSame( array(), $sent, 'an email was sent' );
-
-		$user = get_userdata( $customer['id'] );
-		$this->assertInstanceOf( WP_User::class, $user );
-		$this->assertContains( 'customer', (array) $user->roles );
-		$stored = new WC_Customer( $customer['id'] );
-		$this->assertSame( 'Nora', $stored->get_first_name() );
-		$this->assertSame( 'Studio', $stored->get_billing_company() );
-		$this->assertSame( 'new@example.com', $stored->get_email() );
-	}
-
-	public function test_create_refuses_a_used_email_or_no_email() {
-		$this->customer( 'used@example.com' );
-		$used = $this->send(
-			array(
-				'action'  => 'create',
-				'account' => true,
-				'email'   => 'used@example.com',
-			)
-		);
-		$this->assertSame( 400, $used->get_status() );
-		$this->assertSame( 'pirkoo_email_exists', $used->get_data()['code'] );
-
-		$none = $this->send(
-			array(
-				'action'  => 'create',
-				'account' => true,
-			)
-		);
-		$this->assertSame( 400, $none->get_status() );
-		$this->assertSame( 'pirkoo_invalid_email', $none->get_data()['code'] );
-	}
-
-	public function test_delete_keeps_the_orders() {
+	public function test_create_and_delete_are_refused_and_change_nothing() {
 		$customer = $this->customer();
-		$product  = new WC_Product_Simple();
-		$product->set_name( 'Scarf' );
-		$product->set_regular_price( '10' );
-		$product->save();
-		$order = wc_create_order();
-		$order->add_product( $product, 1 );
-		$order->set_customer_id( $customer->get_id() );
-		$order->set_billing_email( $customer->get_email() );
-		$order->set_status( 'processing' );
-		$order->save();
-		$order_id = $order->get_id();
+		$before   = count( get_users( array( 'role' => 'customer' ) ) );
 
-		$response = $this->send(
+		$create = $this->send(
+			array(
+				'action'     => 'create',
+				'account'    => true,
+				'first_name' => 'Nora',
+				'last_name'  => 'New',
+				'email'      => 'new@example.com',
+				'billing'    => array(
+					'first_name' => 'Nora',
+					'company'    => 'Studio',
+					'phone'      => '+370 600 22222',
+					'address_1'  => 'Pilies g. 1',
+					'city'       => 'Vilnius',
+					'country'    => 'LT',
+				),
+			)
+		);
+		$this->assertSame( 400, $create->get_status() );
+		$this->assertSame( 'pirkoo_invalid_customer', $create->get_data()['code'] );
+		$this->assertFalse( email_exists( 'new@example.com' ) );
+		$this->assertCount( $before, get_users( array( 'role' => 'customer' ) ) );
+
+		$delete = $this->send(
 			array(
 				'action'      => 'delete',
 				'customer_id' => $customer->get_id(),
 				'modified'    => $this->seen( $customer ),
 			)
 		);
-		$this->assertSame( 200, $response->get_status() );
-		$this->assertTrue( $response->get_data()['deleted'] );
-		$this->assertFalse( get_userdata( $customer->get_id() ) );
-		$kept = wc_get_order( $order_id );
-		$this->assertInstanceOf( WC_Order::class, $kept );
-		$this->assertSame( 0, (int) $kept->get_customer_id() );
+		$this->assertSame( 400, $delete->get_status() );
+		$this->assertSame( 'pirkoo_invalid_customer', $delete->get_data()['code'] );
+		$user = get_userdata( $customer->get_id() );
+		$this->assertInstanceOf( WP_User::class, $user );
+		$this->assertSame( 'ana@example.com', ( new WC_Customer( $customer->get_id() ) )->get_email() );
 	}
 
-	public function test_a_stale_delete_keeps_the_customer() {
+	public function test_the_account_field_is_no_longer_taken() {
 		$customer = $this->customer();
 		$response = $this->send(
 			array(
-				'action'      => 'delete',
+				'action'      => 'update',
 				'customer_id' => $customer->get_id(),
-				'modified'    => $this->seen( $customer ) - 60,
+				'modified'    => $this->seen( $customer ),
+				'email'       => 'new@example.com',
+				'account'     => true,
 			)
 		);
-		$this->assertSame( 409, $response->get_status() );
-		$this->assertInstanceOf( WP_User::class, get_userdata( $customer->get_id() ) );
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'pirkoo_invalid_customer', $response->get_data()['code'] );
+		$this->assertSame( 'ana@example.com', ( new WC_Customer( $customer->get_id() ) )->get_email() );
 	}
 
 	public function test_relay_runs_customer_changes() {

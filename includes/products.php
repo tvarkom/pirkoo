@@ -1,9 +1,13 @@
 <?php
 /**
- * Product management from app.pirkoo.com (PIRKOO-241, owner decision PIRKOO-237 of 8 Dec 2026):
- * the signed route /product, which reads a product for the app's form, lists what a form may choose
- * from (categories, tax classes, attributes and the store's media library) and creates, changes or
- * trashes simple and variable products through WooCommerce's own objects.
+ * Product changes from app.pirkoo.com (PIRKOO-241, owner decisions PIRKOO-237 and PIRKOO-245 of
+ * 8 Dec 2026): the signed route /product, which reads a product for the app's form, lists what a
+ * form may choose from (categories, tax classes, attributes and the store's media library) and
+ * changes existing simple and variable products through WooCommerce's own objects.
+ *
+ * The route neither creates nor deletes products, variations or taxonomy terms: creating a
+ * product or a variation, deleting either, and adding or removing tags stay in wp-admin. A save
+ * names an existing product; a variation row names an existing variation.
  *
  * The app decides who may change what (Owners and Admins everything, Members and Customers only an
  * existing product's stock, descriptions and categories); this route repeats the field checks so no
@@ -27,13 +31,12 @@ const PIRKOO_PRODUCT_MAX_TEXT  = 20000;
 const PIRKOO_PRODUCT_MAX_SHORT = 5000;
 const PIRKOO_PRODUCT_MAX_SKU   = 100;
 
-/** The most attributes, options, variations, categories, gallery images and tags one save takes. */
+/** The most attributes, options, variations, categories and gallery images one save takes. */
 const PIRKOO_PRODUCT_MAX_ATTRIBUTES = 30;
 const PIRKOO_PRODUCT_MAX_OPTIONS    = 50;
 const PIRKOO_PRODUCT_MAX_VARIATIONS = 200;
 const PIRKOO_PRODUCT_MAX_CATEGORIES = 200;
 const PIRKOO_PRODUCT_MAX_GALLERY    = 20;
-const PIRKOO_PRODUCT_MAX_TAGS       = 100;
 
 /** A price's largest whole part and a stock quantity's range. */
 const PIRKOO_PRODUCT_MAX_PRICE = 1000000000;
@@ -43,7 +46,7 @@ const PIRKOO_PRODUCT_MAX_STOCK = 1000000;
 const PIRKOO_PRODUCT_MEDIA_PER_PAGE = 50;
 const PIRKOO_PRODUCT_MEDIA_MAX_PAGE = 200;
 
-/** The statuses a product may be given from Pirkoo (trash only through delete). */
+/** The statuses a product may be given from Pirkoo (trash stays in WordPress). */
 const PIRKOO_PRODUCT_STATUSES = array( 'publish', 'draft', 'pending', 'private' );
 
 /** The statuses a variation may be given. */
@@ -58,9 +61,9 @@ const PIRKOO_PRODUCT_TAX_STATUSES = array( 'taxable', 'shipping', 'none' );
  * - get {"product_id"}: the product with everything the form edits.
  * - options {}: the store's categories, tax classes and global attributes with their terms.
  * - media {"search", "page"}: the store's image attachments, newest first.
- * - save {"product_id", "modified", …}: creates (product_id 0) or changes a product; only the fields
- *   sent change. "modified" is the product's time as the app saw it.
- * - delete {"product_id", "modified"}: moves a product to the trash.
+ * - save {"product_id", "modified", …}: changes an existing product; only the fields sent change.
+ *   "modified" is the product's time as the app saw it. A product_id of 0 or less, a variation
+ *   that would be added or deleted, and a tags field are refused with 400 and nothing changes.
  *
  * @param WP_REST_Request $request The request.
  * @return array<string, mixed>|WP_Error
@@ -78,8 +81,6 @@ function pirkoo_rest_product( WP_REST_Request $request ) {
 			return pirkoo_product_media( $params );
 		case 'save':
 			return pirkoo_product_save( $params );
-		case 'delete':
-			return pirkoo_product_delete( $params );
 	}
 	return new WP_Error( 'pirkoo_invalid_product_action', 'Unknown action.', array( 'status' => 400 ) );
 }
@@ -474,39 +475,35 @@ function pirkoo_product_media_item( $id ) {
 }
 
 /**
- * Saves a product: creates one (product_id 0) or changes the fields sent.
+ * Changes an existing product's fields. Creating a product stays in wp-admin (PIRKOO-245).
  *
  * @param array<string, mixed> $params The request.
  * @return array<string, mixed>|WP_Error
  */
 function pirkoo_product_save( array $params ) {
 	$id = isset( $params['product_id'] ) && is_int( $params['product_id'] ) ? $params['product_id'] : 0;
-	if ( $id < 0 ) {
-		return new WP_Error( 'pirkoo_invalid_product', 'No such product.', array( 'status' => 400 ) );
+	if ( $id <= 0 ) {
+		return new WP_Error( 'pirkoo_invalid_product', 'Pirkoo only changes existing products.', array( 'status' => 400 ) );
 	}
-	$product = null;
-	if ( $id > 0 ) {
-		$product = pirkoo_product_named( $params );
-		if ( is_wp_error( $product ) ) {
-			return $product;
-		}
-		$conflict = pirkoo_product_conflict( $product, $params );
-		if ( $conflict instanceof WP_Error ) {
-			return $conflict;
-		}
+	$product = pirkoo_product_named( $params );
+	if ( is_wp_error( $product ) ) {
+		return $product;
 	}
+	$conflict = pirkoo_product_conflict( $product, $params );
+	if ( $conflict instanceof WP_Error ) {
+		return $conflict;
+	}
+	if ( array_key_exists( 'tags', $params ) ) {
+		return new WP_Error( 'pirkoo_tags_not_editable', 'Tags are changed in WordPress, not from Pirkoo.', array( 'status' => 400 ) );
+	}
+	$type = $product->get_type();
 	if ( isset( $params['type'] ) ) {
 		if ( ! is_string( $params['type'] ) || ! in_array( $params['type'], array( 'simple', 'variable' ), true ) ) {
 			return new WP_Error( 'pirkoo_invalid_type', 'A product is simple or variable.', array( 'status' => 400 ) );
 		}
-		$type = $params['type'];
-		if ( $product instanceof WC_Product && $product->get_type() !== $type ) {
+		if ( $product->get_type() !== $params['type'] ) {
 			return new WP_Error( 'pirkoo_type_change', 'The product type cannot be changed here.', array( 'status' => 400 ) );
 		}
-	} elseif ( $product instanceof WC_Product ) {
-		$type = $product->get_type();
-	} else {
-		$type = 'simple';
 	}
 
 	// Every field sent is checked into $set before anything is saved.
@@ -619,22 +616,6 @@ function pirkoo_product_save( array $params ) {
 		}
 		$set['categories'] = array_values( array_unique( $categories ) );
 	}
-	if ( array_key_exists( 'tags', $params ) ) {
-		if ( ! is_array( $params['tags'] ) || count( $params['tags'] ) > PIRKOO_PRODUCT_MAX_TAGS ) {
-			return pirkoo_product_invalid( 'tags' );
-		}
-		$tags = array();
-		foreach ( $params['tags'] as $tag ) {
-			if ( ! is_string( $tag ) ) {
-				return pirkoo_product_invalid( 'tags' );
-			}
-			$tag = trim( sanitize_text_field( $tag ) );
-			if ( '' !== $tag && strlen( $tag ) <= PIRKOO_PRODUCT_MAX_SKU ) {
-				$tags[] = $tag;
-			}
-		}
-		$set['tags'] = array_values( array_unique( $tags ) );
-	}
 	if ( array_key_exists( 'image_id', $params ) ) {
 		if ( ! is_int( $params['image_id'] ) || $params['image_id'] < 0 ) {
 			return pirkoo_product_invalid( 'image_id' );
@@ -665,10 +646,8 @@ function pirkoo_product_save( array $params ) {
 			return $attributes;
 		}
 		$set['attributes'] = $attributes;
-	} elseif ( $product instanceof WC_Product ) {
-		$attributes = pirkoo_product_current_attributes( $product );
 	} else {
-		$attributes = array();
+		$attributes = pirkoo_product_current_attributes( $product );
 	}
 
 	$variations = null;
@@ -680,27 +659,16 @@ function pirkoo_product_save( array $params ) {
 		if ( is_wp_error( $variations ) ) {
 			return $variations;
 		}
-		$set['variations'] = $variations;
 	}
 
 	// Everything is valid: save the product, then its variations.
 	try {
-		if ( $product instanceof WC_Product ) {
-			$product = wc_get_product( $product->get_id() );
-		} else {
-			$product = 'variable' === $type ? new WC_Product_Variable() : new WC_Product_Simple();
-		}
+		$product = wc_get_product( $product->get_id() );
 		if ( ! $product instanceof WC_Product ) {
 			return new WP_Error( 'pirkoo_save_failed', 'The product could not be saved.', array( 'status' => 500 ) );
 		}
 		pirkoo_product_apply( $product, $set );
 		$product->save();
-		if ( array_key_exists( 'tags', $set ) ) {
-			$tagged = wp_set_object_terms( $product->get_id(), $set['tags'], 'product_tag' );
-			if ( is_wp_error( $tagged ) ) {
-				return new WP_Error( 'pirkoo_save_failed', 'The product was saved, but its tags could not be.', array( 'status' => 500 ) );
-			}
-		}
 		if ( is_array( $variations ) ) {
 			pirkoo_product_apply_variations( $product, $variations );
 		}
@@ -774,7 +742,8 @@ function pirkoo_product_apply( WC_Product $product, array $set ) {
 }
 
 /**
- * Creates, changes and deletes the variations a save sent. All of them were checked first.
+ * Changes the existing variations a save sent. All of them were checked first; none is added or
+ * deleted (PIRKOO-245).
  *
  * @param WC_Product                       $product    The saved product.
  * @param array<int, array<string, mixed>> $variations The checked variations.
@@ -782,14 +751,7 @@ function pirkoo_product_apply( WC_Product $product, array $set ) {
  */
 function pirkoo_product_apply_variations( WC_Product $product, array $variations ) {
 	foreach ( $variations as $variation ) {
-		if ( ! empty( $variation['delete'] ) ) {
-			$child = wc_get_product( (int) $variation['id'] );
-			if ( $child instanceof WC_Product_Variation ) {
-				$child->delete( true );
-			}
-			continue;
-		}
-		$child = $variation['id'] > 0 ? wc_get_product( (int) $variation['id'] ) : new WC_Product_Variation();
+		$child = wc_get_product( (int) $variation['id'] );
 		if ( ! $child instanceof WC_Product_Variation ) {
 			continue;
 		}
@@ -811,32 +773,6 @@ function pirkoo_product_apply_variations( WC_Product $product, array $variations
 		$child->set_status( $variation['status'] );
 		$child->save();
 	}
-}
-
-/**
- * Moves a product to the trash (it can be restored in wp-admin).
- *
- * @param array<string, mixed> $params The request.
- * @return array<string, mixed>|WP_Error
- */
-function pirkoo_product_delete( array $params ) {
-	$product = pirkoo_product_named( $params );
-	if ( is_wp_error( $product ) ) {
-		return $product;
-	}
-	$conflict = pirkoo_product_conflict( $product, $params );
-	if ( $conflict instanceof WP_Error ) {
-		return $conflict;
-	}
-	$id = $product->get_id();
-	try {
-		if ( ! $product->delete( false ) ) {
-			return new WP_Error( 'pirkoo_delete_failed', 'The product could not be deleted.', array( 'status' => 500 ) );
-		}
-	} catch ( Exception $e ) {
-		return new WP_Error( 'pirkoo_delete_failed', 'The product could not be deleted.', array( 'status' => 500 ) );
-	}
-	return array( 'deleted' => $id );
 }
 
 /**
@@ -1000,15 +936,17 @@ function pirkoo_product_current_attributes( WC_Product $product ) {
 }
 
 /**
- * The checked variations of a save: each one's attribute combination, price, stock, SKU and status.
- * Every variation is checked before any is saved, and two variations may not share a combination.
+ * The checked changes to existing variations: each one's attribute combination, price, stock, SKU
+ * and status. Every variation is checked before any is saved, and two variations may not share a
+ * combination. A variation that would be added (id 0) or deleted (delete true) is refused with 400
+ * and nothing changes (PIRKOO-245).
  *
  * @param mixed                            $value      The variations sent.
  * @param array<int, array<string, mixed>> $attributes The product's attributes after the save.
- * @param WC_Product|null                  $product    The product (null when new).
+ * @param WC_Product                       $product    The existing product.
  * @return array<int, array<string, mixed>>|WP_Error
  */
-function pirkoo_product_variations( $value, array $attributes, $product ) {
+function pirkoo_product_variations( $value, array $attributes, WC_Product $product ) {
 	if ( ! is_array( $value ) || count( $value ) > PIRKOO_PRODUCT_MAX_VARIATIONS ) {
 		return pirkoo_product_invalid( 'variations' );
 	}
@@ -1019,15 +957,13 @@ function pirkoo_product_variations( $value, array $attributes, $product ) {
 		}
 	}
 	$children = array();
-	if ( $product instanceof WC_Product ) {
-		foreach ( $product->get_children() as $child_id ) {
-			$child = wc_get_product( $child_id );
-			if ( $child instanceof WC_Product_Variation ) {
-				$children[ $child->get_id() ] = $child;
-			}
+	foreach ( $product->get_children() as $child_id ) {
+		$child = wc_get_product( $child_id );
+		if ( $child instanceof WC_Product_Variation ) {
+			$children[ $child->get_id() ] = $child;
 		}
 	}
-	$names = $product instanceof WC_Product ? pirkoo_product_attribute_names( $product ) : array();
+	$names = pirkoo_product_attribute_names( $product );
 	$seen  = array();
 	foreach ( $children as $child_id => $child ) {
 		$attributes = array();
@@ -1036,35 +972,20 @@ function pirkoo_product_variations( $value, array $attributes, $product ) {
 		}
 		$seen[ (string) $child_id ] = pirkoo_product_variation_key( $attributes );
 	}
-	// A variation deleted in the same save frees its SKU for a new one.
-	$deleting = array();
-	foreach ( $value as $raw ) {
-		if ( is_array( $raw ) && isset( $raw['id'], $raw['delete'] ) && is_int( $raw['id'] ) && true === $raw['delete'] ) {
-			$deleting[ $raw['id'] ] = true;
-		}
-	}
 	$out = array();
 	foreach ( $value as $raw ) {
 		if ( ! is_array( $raw ) ) {
 			return pirkoo_product_invalid( 'variations' );
 		}
 		$id = isset( $raw['id'] ) && is_int( $raw['id'] ) ? $raw['id'] : -1;
-		if ( $id < 0 ) {
-			return pirkoo_product_invalid( 'variations' );
+		if ( 0 === $id ) {
+			return new WP_Error( 'pirkoo_variation_added', 'Variations are added in WordPress, not from Pirkoo.', array( 'status' => 400 ) );
 		}
-		if ( $id > 0 && ! isset( $children[ $id ] ) ) {
+		if ( $id < 0 || ! isset( $children[ $id ] ) ) {
 			return new WP_Error( 'pirkoo_unknown_variation', 'No such variation of this product.', array( 'status' => 400 ) );
 		}
 		if ( isset( $raw['delete'] ) && true === $raw['delete'] ) {
-			if ( 0 === $id ) {
-				return pirkoo_product_invalid( 'variations' );
-			}
-			unset( $seen[ (string) $id ] );
-			$out[] = array(
-				'id'     => $id,
-				'delete' => true,
-			);
-			continue;
+			return new WP_Error( 'pirkoo_variation_deleted', 'Variations are deleted in WordPress, not from Pirkoo.', array( 'status' => 400 ) );
 		}
 		if ( ! $variation_attributes ) {
 			return new WP_Error( 'pirkoo_no_variation_attributes', 'A variable product needs an attribute set to vary by.', array( 'status' => 400 ) );
@@ -1100,20 +1021,18 @@ function pirkoo_product_variations( $value, array $attributes, $product ) {
 		}
 		$key   = pirkoo_product_variation_key( $combination );
 		$check = $seen;
-		if ( $id > 0 ) {
-			unset( $check[ (string) $id ] );
-		}
+		unset( $check[ (string) $id ] );
 		if ( in_array( $key, array_values( $check ), true ) ) {
 			return new WP_Error( 'pirkoo_duplicate_variation', 'Two variations have the same values.', array( 'status' => 400 ) );
 		}
-		$seen[ 0 === $id ? 'new' . count( $out ) : (string) $id ] = $key;
+		$seen[ (string) $id ] = $key;
 		$sku = isset( $raw['sku'] ) && is_string( $raw['sku'] ) ? trim( sanitize_text_field( $raw['sku'] ) ) : '';
 		if ( strlen( $sku ) > PIRKOO_PRODUCT_MAX_SKU ) {
 			return pirkoo_product_invalid( 'variations' );
 		}
 		if ( '' !== $sku ) {
 			$other = wc_get_product_id_by_sku( $sku );
-			if ( $other > 0 && $other !== $id && ! isset( $deleting[ $other ] ) ) {
+			if ( $other > 0 && $other !== $id ) {
 				return new WP_Error( 'pirkoo_duplicate_sku', 'Another product already has this SKU.', array( 'status' => 400 ) );
 			}
 		}
