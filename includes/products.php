@@ -1026,6 +1026,7 @@ function pirkoo_product_variations( $value, array $attributes, WC_Product $produ
 			return new WP_Error( 'pirkoo_duplicate_variation', 'Two variations have the same values.', array( 'status' => 400 ) );
 		}
 		$seen[ (string) $id ] = $key;
+
 		$sku = isset( $raw['sku'] ) && is_string( $raw['sku'] ) ? trim( sanitize_text_field( $raw['sku'] ) ) : '';
 		if ( strlen( $sku ) > PIRKOO_PRODUCT_MAX_SKU ) {
 			return pirkoo_product_invalid( 'variations' );
