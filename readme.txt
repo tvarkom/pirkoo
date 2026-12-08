@@ -4,7 +4,7 @@ Tags: woocommerce, multi-store, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.17.0
+Stable tag: 0.17.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -142,6 +142,9 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
 == Changelog ==
+
+= 0.17.1 =
+* Pirkoo no longer creates or deletes customers, products or product variations, and no longer creates product tags from the app. Editing an existing customer, product or variation stays; creating or deleting them stays in WordPress. Coupons and orders are unchanged.
 
 = 0.17.0 =
 * Manage orders, customers, coupons and products from app.pirkoo.com, with the roles your agency sets. Owners and Admins can create, change and delete; Members and clients can make the changes allowed to them.
