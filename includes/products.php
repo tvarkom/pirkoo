@@ -209,8 +209,8 @@ function pirkoo_product_edit( WC_Product $product ) {
 				continue;
 			}
 			$variation_attributes = array();
-			foreach ( $child->get_variation_attributes( false ) as $name => $value ) {
-				$variation_attributes[ $names[ (string) $name ] ?? (string) $name ] = (string) $value;
+			foreach ( $child->get_variation_attributes( false ) as $name => $attribute_value ) {
+				$variation_attributes[ $names[ (string) $name ] ?? (string) $name ] = (string) $attribute_value;
 			}
 			$variations[] = array(
 				'id'             => $child->get_id(),
@@ -1031,8 +1031,8 @@ function pirkoo_product_variations( $value, array $attributes, $product ) {
 	$seen  = array();
 	foreach ( $children as $child_id => $child ) {
 		$attributes = array();
-		foreach ( $child->get_variation_attributes( false ) as $name => $value ) {
-			$attributes[ $names[ (string) $name ] ?? (string) $name ] = (string) $value;
+		foreach ( $child->get_variation_attributes( false ) as $name => $attribute_value ) {
+			$attributes[ $names[ (string) $name ] ?? (string) $name ] = (string) $attribute_value;
 		}
 		$seen[ (string) $child_id ] = pirkoo_product_variation_key( $attributes );
 	}

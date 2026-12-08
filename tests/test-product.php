@@ -228,6 +228,8 @@ class Pirkoo_Product_Test extends Pirkoo_Test_Case {
 		}
 		$this->assertSame( 3, $variations['HAT-S']->get_stock_quantity() );
 		$this->assertSame( '11.00', $variations['HAT-M']->get_regular_price() );
+		// WooCommerce stores the custom attribute under the sanitized key but reads it by name.
+		$this->assertSame( 'S', $variations['HAT-S']->get_attribute( 'Size' ) );
 
 		// Change S, remove M and add L: one save.
 		$response = $this->send(
@@ -295,6 +297,12 @@ class Pirkoo_Product_Test extends Pirkoo_Test_Case {
 		);
 		$this->assertCount( 2, $read->get_data()['product']['variations'] );
 		$this->assertSame( 'Size', $read->get_data()['product']['attributes'][0]['name'] );
+		$values = array();
+		foreach ( $read->get_data()['product']['variations'] as $read_variation ) {
+			$values[] = $read_variation['attributes']->Size;
+		}
+		sort( $values );
+		$this->assertSame( array( 'L', 'S' ), $values );
 	}
 
 	public function test_a_variation_changed_in_the_store_is_a_conflict() {
