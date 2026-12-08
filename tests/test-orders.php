@@ -404,7 +404,9 @@ class Pirkoo_Orders_Test extends Pirkoo_Test_Case {
 	}
 
 	public function test_only_a_signed_request_uses_the_orders_route() {
-		$order    = $this->order( $this->product() );
+		$order = $this->order( $this->product() );
+		$order->set_date_paid( null );
+		$order->save();
 		$response = $this->rest_post(
 			'/pirkoo/v1/orders',
 			(string) wp_json_encode(
@@ -501,6 +503,7 @@ class Pirkoo_Orders_Test extends Pirkoo_Test_Case {
 	public function test_payment_and_fulfillment() {
 		$order = $this->order( $this->product() );
 		$order->set_status( 'pending' );
+		$order->set_date_paid( null );
 		$order->save();
 
 		$paid = $this->send(
