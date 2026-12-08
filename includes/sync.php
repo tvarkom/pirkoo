@@ -457,17 +457,7 @@ function pirkoo_sync_products( $since, $page, $per_page ) {
 		if ( ! $product instanceof WC_Product ) {
 			continue;
 		}
-		$item = pirkoo_sync_product( $product );
-		if ( $product instanceof WC_Product_Variable ) {
-			$item['variations'] = array();
-			foreach ( $product->get_children() as $child_id ) {
-				$child = wc_get_product( $child_id );
-				if ( $child instanceof WC_Product_Variation ) {
-					$item['variations'][] = pirkoo_sync_product( $child );
-				}
-			}
-		}
-		$items[] = $item;
+		$items[] = pirkoo_product_record( $product );
 	}
 	return array( $items, $page < (int) $result->max_num_pages );
 }
@@ -548,35 +538,44 @@ function pirkoo_sync_coupons( $since, $page, $per_page ) {
 	);
 	$items = array();
 	foreach ( $query->posts as $id ) {
-		$coupon  = new WC_Coupon( (int) $id );
-		$items[] = array(
-			'id'           => $coupon->get_id(),
-			'code'         => $coupon->get_code(),
-			'type'         => $coupon->get_discount_type(),
-			'amount'       => pirkoo_sync_money( $coupon->get_amount() ),
-			'created'      => pirkoo_sync_time( $coupon->get_date_created() ),
-			'modified'     => pirkoo_sync_time( $coupon->get_date_modified() ),
-			'expires'      => pirkoo_sync_time( $coupon->get_date_expires() ),
-			'usage_count'  => (int) $coupon->get_usage_count(),
-			'description'  => pirkoo_sync_text( $coupon->get_description(), 1000 ),
-			'restrictions' => array(
-				'individual_use'              => (bool) $coupon->get_individual_use(),
-				'exclude_sale_items'          => (bool) $coupon->get_exclude_sale_items(),
-				'free_shipping'               => (bool) $coupon->get_free_shipping(),
-				'minimum_amount'              => pirkoo_sync_money( $coupon->get_minimum_amount() ),
-				'maximum_amount'              => pirkoo_sync_money( $coupon->get_maximum_amount() ),
-				'usage_limit'                 => (int) $coupon->get_usage_limit(),
-				'usage_limit_per_user'        => (int) $coupon->get_usage_limit_per_user(),
-				'limit_usage_to_x_items'      => (int) $coupon->get_limit_usage_to_x_items(),
-				'product_ids'                 => array_map( 'intval', $coupon->get_product_ids() ),
-				'excluded_product_ids'        => array_map( 'intval', $coupon->get_excluded_product_ids() ),
-				'product_categories'          => array_map( 'intval', $coupon->get_product_categories() ),
-				'excluded_product_categories' => array_map( 'intval', $coupon->get_excluded_product_categories() ),
-				// How many email addresses may use it, not the addresses themselves.
-				'allowed_emails'              => count( $coupon->get_email_restrictions() ),
-			),
-			'meta'         => pirkoo_sync_meta( $coupon->get_meta_data() ),
-		);
+		$items[] = pirkoo_sync_coupon( new WC_Coupon( (int) $id ) );
 	}
 	return array( $items, $page < (int) $query->max_num_pages );
+}
+
+/**
+ * One coupon as /sync, /record and /coupon send it.
+ *
+ * @param WC_Coupon $coupon The coupon.
+ * @return array<string, mixed>
+ */
+function pirkoo_sync_coupon( WC_Coupon $coupon ) {
+	return array(
+		'id'           => $coupon->get_id(),
+		'code'         => $coupon->get_code(),
+		'type'         => $coupon->get_discount_type(),
+		'amount'       => pirkoo_sync_money( $coupon->get_amount() ),
+		'created'      => pirkoo_sync_time( $coupon->get_date_created() ),
+		'modified'     => pirkoo_sync_time( $coupon->get_date_modified() ),
+		'expires'      => pirkoo_sync_time( $coupon->get_date_expires() ),
+		'usage_count'  => (int) $coupon->get_usage_count(),
+		'description'  => pirkoo_sync_text( $coupon->get_description(), 1000 ),
+		'restrictions' => array(
+			'individual_use'              => (bool) $coupon->get_individual_use(),
+			'exclude_sale_items'          => (bool) $coupon->get_exclude_sale_items(),
+			'free_shipping'               => (bool) $coupon->get_free_shipping(),
+			'minimum_amount'              => pirkoo_sync_money( $coupon->get_minimum_amount() ),
+			'maximum_amount'              => pirkoo_sync_money( $coupon->get_maximum_amount() ),
+			'usage_limit'                 => (int) $coupon->get_usage_limit(),
+			'usage_limit_per_user'        => (int) $coupon->get_usage_limit_per_user(),
+			'limit_usage_to_x_items'      => (int) $coupon->get_limit_usage_to_x_items(),
+			'product_ids'                 => array_map( 'intval', $coupon->get_product_ids() ),
+			'excluded_product_ids'        => array_map( 'intval', $coupon->get_excluded_product_ids() ),
+			'product_categories'          => array_map( 'intval', $coupon->get_product_categories() ),
+			'excluded_product_categories' => array_map( 'intval', $coupon->get_excluded_product_categories() ),
+			// How many email addresses may use it, not the addresses themselves.
+			'allowed_emails'              => count( $coupon->get_email_restrictions() ),
+		),
+		'meta'         => pirkoo_sync_meta( $coupon->get_meta_data() ),
+	);
 }

@@ -367,4 +367,381 @@ class Pirkoo_Orders_Test extends Pirkoo_Test_Case {
 		$this->assertSame( 409, $result['status'] );
 		$this->assertSame( 'processing', $result['body']['data']['order']['status'] );
 	}
+
+	public function test_relay_runs_order_management() {
+		$order  = $this->order( $this->product() );
+		$result = pirkoo_relay_run(
+			array(
+				'id'    => 't2',
+				'route' => '/orders',
+				'body'  => array(
+					'action'   => 'payment',
+					'order_id' => $order->get_id(),
+					'modified' => 1,
+					'paid'     => true,
+				),
+			)
+		);
+		$this->assertSame( 409, $result['status'] );
+		$this->assertSame( 'processing', $result['body']['data']['order']['status'] );
+	}
+
+	/**
+	 * A coupon for the tests.
+	 *
+	 * @param string $code   Its code.
+	 * @param string $type   Its discount type.
+	 * @param string $amount Its amount.
+	 * @return WC_Coupon
+	 */
+	private function coupon( $code = 'SCARF10', $type = 'percent', $amount = '10' ) {
+		$coupon = new WC_Coupon();
+		$coupon->set_code( $code );
+		$coupon->set_discount_type( $type );
+		$coupon->set_amount( $amount );
+		$coupon->save();
+		return $coupon;
+	}
+
+	public function test_only_a_signed_request_uses_the_orders_route() {
+		$order = $this->order( $this->product() );
+		$order->set_date_paid( null );
+		$order->save();
+		$response = $this->rest_post(
+			'/pirkoo/v1/orders',
+			(string) wp_json_encode(
+				array(
+					'action'   => 'payment',
+					'order_id' => $order->get_id(),
+					'modified' => $this->seen( $order ),
+					'paid'     => true,
+				)
+			)
+		);
+		$this->assertSame( 401, $response->get_status() );
+		$this->assertSame( 0, pirkoo_sync_time( wc_get_order( $order->get_id() )->get_date_paid() ) );
+	}
+
+	public function test_coupons_add_and_remove_and_recalculate() {
+		$order  = $this->order( $this->product() );
+		$coupon = $this->coupon();
+
+		$added = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'   => 'coupon_add',
+				'order_id' => $order->get_id(),
+				'modified' => $this->seen( $order ),
+				'code'     => $coupon->get_code(),
+				'by'       => 'Maria',
+			)
+		);
+		$this->assertSame( 200, $added->get_status() );
+		$this->assertEquals( 18, (float) wc_get_order( $order->get_id() )->get_total() );
+		$this->assertContains( strtolower( $coupon->get_code() ), array_map( 'strtolower', wc_get_order( $order->get_id() )->get_coupon_codes() ) );
+		$notes = wc_get_order_notes( array( 'order_id' => $order->get_id() ) );
+		$text  = implode( "\n", wp_list_pluck( $notes, 'content' ) );
+		$this->assertStringContainsString( 'Coupon ' . $coupon->get_code() . ' added in Pirkoo by Maria', $text );
+
+		$removed = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'   => 'coupon_remove',
+				'order_id' => $order->get_id(),
+				'modified' => $this->seen( $order ),
+				'code'     => $coupon->get_code(),
+			)
+		);
+		$this->assertSame( 200, $removed->get_status() );
+		$this->assertEquals( 20, (float) wc_get_order( $order->get_id() )->get_total() );
+		$this->assertNotContains( strtolower( $coupon->get_code() ), array_map( 'strtolower', wc_get_order( $order->get_id() )->get_coupon_codes() ) );
+
+		$missing = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'   => 'coupon_add',
+				'order_id' => $order->get_id(),
+				'modified' => $this->seen( $order ),
+				'code'     => 'NOPE',
+			)
+		);
+		$this->assertSame( 404, $missing->get_status() );
+	}
+
+	public function test_totals_set_the_shipping_and_recalculate() {
+		$order    = $this->order( $this->product() );
+		$response = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'         => 'totals',
+				'order_id'       => $order->get_id(),
+				'modified'       => $this->seen( $order ),
+				'shipping'       => '4.50',
+				'shipping_title' => 'Courier',
+			)
+		);
+		$this->assertSame( 200, $response->get_status() );
+		$order = wc_get_order( $order->get_id() );
+		$this->assertEquals( 4.5, (float) $order->get_shipping_total() );
+		$this->assertEquals( 24.5, (float) $order->get_total() );
+		$this->assertSame( 'Courier', $order->get_shipping_method() );
+
+		$cleared = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'   => 'totals',
+				'order_id' => $order->get_id(),
+				'modified' => $this->seen( $order ),
+				'shipping' => '0',
+			)
+		);
+		$this->assertSame( 200, $cleared->get_status() );
+		$this->assertEquals( 0, (float) wc_get_order( $order->get_id() )->get_shipping_total() );
+		$this->assertEquals( 20, (float) wc_get_order( $order->get_id() )->get_total() );
+	}
+
+	public function test_payment_and_fulfillment() {
+		$order = $this->order( $this->product() );
+		$order->set_status( 'pending' );
+		$order->set_date_paid( null );
+		$order->save();
+
+		$paid = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'   => 'payment',
+				'order_id' => $order->get_id(),
+				'modified' => $this->seen( $order ),
+				'paid'     => true,
+				'by'       => 'Maria',
+			)
+		);
+		$this->assertSame( 200, $paid->get_status() );
+		$order = wc_get_order( $order->get_id() );
+		$this->assertNotSame( 0, pirkoo_sync_time( $order->get_date_paid() ) );
+		$this->assertSame( 'processing', $order->get_status() );
+		$notes = wc_get_order_notes( array( 'order_id' => $order->get_id() ) );
+		$text  = implode( "\n", wp_list_pluck( $notes, 'content' ) );
+		$this->assertStringContainsString( 'Payment marked paid in Pirkoo by Maria', $text );
+
+		$unpaid = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'   => 'payment',
+				'order_id' => $order->get_id(),
+				'modified' => $this->seen( $order ),
+				'paid'     => false,
+			)
+		);
+		$this->assertSame( 200, $unpaid->get_status() );
+		$this->assertSame( 0, pirkoo_sync_time( wc_get_order( $order->get_id() )->get_date_paid() ) );
+
+		$fulfilled = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'    => 'fulfillment',
+				'order_id'  => $order->get_id(),
+				'modified'  => $this->seen( $order ),
+				'completed' => true,
+			)
+		);
+		$this->assertSame( 200, $fulfilled->get_status() );
+		$order = wc_get_order( $order->get_id() );
+		$this->assertSame( 'completed', $order->get_status() );
+		$this->assertNotSame( 0, pirkoo_sync_time( $order->get_date_completed() ) );
+
+		$unfulfilled = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'    => 'fulfillment',
+				'order_id'  => $order->get_id(),
+				'modified'  => $this->seen( $order ),
+				'completed' => false,
+			)
+		);
+		$this->assertSame( 200, $unfulfilled->get_status() );
+		$order = wc_get_order( $order->get_id() );
+		$this->assertSame( 'processing', $order->get_status() );
+		$this->assertSame( 0, pirkoo_sync_time( $order->get_date_completed() ) );
+	}
+
+	public function test_refunds_partial_and_full_and_refuse_more() {
+		$order = $this->order( $this->product() );
+
+		$partial = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'   => 'refund',
+				'order_id' => $order->get_id(),
+				'modified' => $this->seen( $order ),
+				'amount'   => '5.00',
+				'reason'   => 'One scarf returned',
+				'by'       => 'Maria',
+			)
+		);
+		$this->assertSame( 200, $partial->get_status() );
+		$order = wc_get_order( $order->get_id() );
+		$this->assertEquals( 5, (float) $order->get_total_refunded() );
+		$refunds = $order->get_refunds();
+		$this->assertCount( 1, $refunds );
+		$this->assertSame( 'One scarf returned', $refunds[0]->get_reason() );
+		$notes = wc_get_order_notes( array( 'order_id' => $order->get_id() ) );
+		$text  = implode( "\n", wp_list_pluck( $notes, 'content' ) );
+		$this->assertStringContainsString( 'Refund of 5.00 recorded in Pirkoo by Maria', $text );
+
+		$too_much = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'   => 'refund',
+				'order_id' => $order->get_id(),
+				'modified' => $this->seen( $order ),
+				'amount'   => '99.00',
+			)
+		);
+		$this->assertSame( 400, $too_much->get_status() );
+		$this->assertEquals( 5, (float) wc_get_order( $order->get_id() )->get_total_refunded() );
+
+		$full = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'   => 'refund',
+				'order_id' => $order->get_id(),
+				'modified' => $this->seen( $order ),
+				'full'     => true,
+				'reason'   => 'Everything returned',
+			)
+		);
+		$this->assertSame( 200, $full->get_status() );
+		$this->assertEquals( 20, (float) wc_get_order( $order->get_id() )->get_total_refunded() );
+
+		$nothing = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'   => 'refund',
+				'order_id' => $order->get_id(),
+				'modified' => $this->seen( $order ),
+				'amount'   => '1.00',
+				'reason'   => 'Already refunded',
+			)
+		);
+		$this->assertSame( 400, $nothing->get_status() );
+		$this->assertSame( 'pirkoo_refund_nothing', $nothing->get_data()['code'] );
+	}
+
+	public function test_delete_trash_and_permanent() {
+		$order = $this->order( $this->product() );
+		$trash = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'   => 'delete',
+				'order_id' => $order->get_id(),
+				'modified' => $this->seen( $order ),
+				'mode'     => 'trash',
+				'by'       => 'Maria',
+			)
+		);
+		$this->assertSame( 200, $trash->get_status() );
+		$this->assertTrue( $trash->get_data()['deleted'] );
+		$reloaded = wc_get_order( $order->get_id() );
+		$this->assertTrue( ! $reloaded || 'trash' === $reloaded->get_status() );
+
+		$second = $this->order( $this->product() );
+		$delete = $this->send(
+			'/pirkoo/v1/orders',
+			array(
+				'action'   => 'delete',
+				'order_id' => $second->get_id(),
+				'modified' => $this->seen( $second ),
+				'mode'     => 'delete',
+			)
+		);
+		$this->assertSame( 200, $delete->get_status() );
+		$this->assertNull( get_post( $second->get_id() ) );
+	}
+
+	public function test_create_a_manual_order_and_leave_nothing_on_failure() {
+		$product  = $this->product( '10' );
+		$coupon   = $this->coupon( 'WELCOME', 'fixed_cart', '2' );
+		$before   = count(
+			wc_get_orders(
+				array(
+					'type'   => 'shop_order',
+					'status' => array_keys( wc_get_order_statuses() ),
+					'limit'  => -1,
+					'return' => 'ids',
+				)
+			)
+		);
+		$body     = array(
+			'action'         => 'create',
+			'by'             => 'Maria',
+			'customer'       => array(
+				'first_name' => 'Ana',
+				'last_name'  => 'R',
+				'email'      => 'ana@example.com',
+				'phone'      => '+370 600 00000',
+				'company'    => 'Scarves',
+				'address_1'  => 'Gedimino pr. 1',
+				'city'       => 'Vilnius',
+				'postcode'   => '01103',
+				'country'    => 'LT',
+			),
+			'items'          => array(
+				array(
+					'product_id' => $product->get_id(),
+					'quantity'   => 2,
+				),
+			),
+			'shipping'       => '4.50',
+			'shipping_title' => 'Courier',
+			'coupons'        => array( 'WELCOME' ),
+			'status'         => 'pending',
+			'note'           => 'Call before shipping.',
+		);
+		$response = $this->send( '/pirkoo/v1/orders', $body );
+		$this->assertSame( 200, $response->get_status() );
+		$created = wc_get_order( $response->get_data()['order']['id'] );
+		$this->assertInstanceOf( WC_Order::class, $created );
+		$this->assertSame( 'pending', $created->get_status() );
+		$this->assertSame( 'Ana', $created->get_billing_first_name() );
+		$this->assertSame( 'Vilnius', $created->get_billing_city() );
+		$this->assertSame( 'Vilnius', $created->get_shipping_city() );
+		$this->assertEquals( 22.5, (float) $created->get_total() );
+		$this->assertEquals( 4.5, (float) $created->get_shipping_total() );
+		$this->assertContains( 'welcome', $created->get_coupon_codes() );
+		$notes = wc_get_order_notes( array( 'order_id' => $created->get_id() ) );
+		$text  = implode( "\n", wp_list_pluck( $notes, 'content' ) );
+		$this->assertStringContainsString( 'Order created in Pirkoo by Maria', $text );
+		$this->assertStringContainsString( 'Call before shipping.', $text );
+
+		// A coupon that does not exist is refused before an order is made.
+		$body['coupons'] = array( 'NOPE' );
+		$refused         = $this->send( '/pirkoo/v1/orders', $body );
+		$this->assertSame( 404, $refused->get_status() );
+		$after = count(
+			wc_get_orders(
+				array(
+					'type'   => 'shop_order',
+					'status' => array_keys( wc_get_order_statuses() ),
+					'limit'  => -1,
+					'return' => 'ids',
+				)
+			)
+		);
+		$this->assertSame( $before + 1, $after );
+	}
+
+	public function test_orders_route_keeps_the_modified_conflict_check() {
+		$order = $this->order( $this->product() );
+		$body  = array(
+			'action'   => 'totals',
+			'order_id' => $order->get_id(),
+			'modified' => $this->seen( $order ) - 60,
+			'shipping' => '9.00',
+		);
+		$stale = $this->send( '/pirkoo/v1/orders', $body );
+		$this->assertSame( 409, $stale->get_status() );
+		$this->assertSame( 'processing', $stale->get_data()['data']['order']['status'] );
+		$this->assertEquals( 0, (float) wc_get_order( $order->get_id() )->get_shipping_total() );
+	}
 }
