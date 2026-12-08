@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Pirkoo
  * Description:       Manage, monitor and report on all your WooCommerce stores from one dashboard, with your team.
- * Version:           0.17.1
+ * Version:           0.17.2
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
