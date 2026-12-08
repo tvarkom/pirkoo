@@ -34,9 +34,10 @@ store's orders, customers, coupons and products in the app, within the limits th
   not offered. Pirkoo does not upload pictures to the store.
 
 Owners and Admins can make every change above, including creating a manual order or a coupon and
-recording a refund. Members and the Customers the company allows can edit an existing order,
-product, customer and coupon limits as the app allows. Creating or deleting customers or products,
-adding variations and creating tags are not offered to anyone.
+recording a refund. Members edit existing orders and products and an existing coupon's expiry and
+usage limits. The Customers the company allows do the same on their stores and change an existing
+customer's contact details and addresses. Creating or deleting customers or products, adding
+variations and creating tags are not offered to anyone.
 
 The change passes through our servers to the store's WordPress, where the plugin makes it with
 WooCommerce as if it were made in wp-admin. WooCommerce may email the shopper (for example about a
