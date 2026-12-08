@@ -457,17 +457,7 @@ function pirkoo_sync_products( $since, $page, $per_page ) {
 		if ( ! $product instanceof WC_Product ) {
 			continue;
 		}
-		$item = pirkoo_sync_product( $product );
-		if ( $product instanceof WC_Product_Variable ) {
-			$item['variations'] = array();
-			foreach ( $product->get_children() as $child_id ) {
-				$child = wc_get_product( $child_id );
-				if ( $child instanceof WC_Product_Variation ) {
-					$item['variations'][] = pirkoo_sync_product( $child );
-				}
-			}
-		}
-		$items[] = $item;
+		$items[] = pirkoo_product_record( $product );
 	}
 	return array( $items, $page < (int) $result->max_num_pages );
 }
