@@ -375,6 +375,7 @@ function pirkoo_register_routes() {
 		'/order'       => 'pirkoo_rest_order',
 		'/orders'      => 'pirkoo_rest_orders',
 		'/stock'       => 'pirkoo_rest_stock',
+		'/customer'    => 'pirkoo_rest_customer',
 		'/record'      => 'pirkoo_rest_record',
 		'/backup'      => 'pirkoo_rest_backup',
 	) as $route => $callback ) {
