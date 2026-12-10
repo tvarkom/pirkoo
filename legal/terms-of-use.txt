@@ -3,7 +3,7 @@ Pirkoo
 
 The terms for using Pirkoo (Multi-Store WooCommerce Manager): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
 
-Last updated: 4 December 2026 (version 0.4.14). The deletions after a store is disconnected and after a paid plan ends apply from 1 January 2027.
+Last updated: 10 December 2026 (version 0.4.15). The deletions after a store is disconnected and after a paid plan ends apply from 1 January 2027.
 
 Who we are
 ----------
@@ -44,7 +44,7 @@ Accounts and companies
 
 * You log in with your email address; keep access to it private, because it's how you get in.
 
-* A company holds stores and has people with roles: Owners manage everything, including deleting the company; Admins manage stores and people (except Owners) and start updates; Members see the company's pages and run scans; Viewers see the company's pages; Customers see only the stores the company gives them, including those stores' shoppers' data, and change nothing, except the content slots and menus of the stores where the company lets them edit content. The company's Owners are responsible for who they invite, the roles they give and the stores they give to Customers: everyone in the company except Customers sees all its stores' data, including the shoppers' data in the store records.
+* A company holds stores and has people with roles: Owners manage everything, including deleting the company; Admins manage stores and people (except Owners) and start updates; Members see the company's pages, run scans and change its stores' existing orders and stock; Viewers see the company's pages; Customers see only the stores the company gives them, including those stores' shoppers' data, and change nothing, except, on each store where the company allows it, its content slots and menus, its existing orders (status, notes, items and addresses) and its stock. The company's Owners are responsible for who they invite, the roles they give and the stores they give to Customers: everyone in the company except Customers sees all its stores' data, including the shoppers' data in the store records.
 
 * A store is connected to one company at a time. Connecting it to another company ends the first connection; the first company keeps what it had until then, but not the scans run while the store is connected to the other company, and the store's shoppers are hidden from it at once and deleted 30 days later unless the store is connected to it again.
 
