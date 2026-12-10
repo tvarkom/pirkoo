@@ -1,9 +1,9 @@
 TERMS OF USE
 Pirkoo
 
-The terms for using Pirkoo (Multi-Store WooCommerce Manager): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
+The terms for using Pirkoo (WooCommerce Panel for Store Owners and Agencies): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
 
-Last updated: 10 December 2026 (version 0.4.15). The deletions after a store is disconnected and after a paid plan ends apply from 1 January 2027.
+Last updated: 10 December 2026 (version 0.4.16). The deletions after a store is disconnected and after a paid plan ends apply from 1 January 2027.
 
 Who we are
 ----------
