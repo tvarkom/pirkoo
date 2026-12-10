@@ -1,10 +1,10 @@
-=== Pirkoo – Multi-Store WooCommerce Manager for Agencies ===
+=== Pirkoo – Multi-Store WooCommerce Manager for Store Owners and Agencies ===
 Contributors: tvarkom
 Tags: woocommerce, multi-store, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.17.2
+Stable tag: 0.17.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Manage, monitor and report on all your WooCommerce stores from one dashboard, wi
 
 Connect your WooCommerce stores to **Pirkoo** and see every store's health, sales and upkeep in one place, with your team, and act on what needs attention.
 
-**Heads up:** Pirkoo is a paid service. The plugin connects your store to app.pirkoo.com, where plans start from 10 stores. You can try it free for 14 days, no credit card required. **[Start your free trial](https://app.pirkoo.com/signup)**
+**Heads up:** Pirkoo is a paid service. The plugin connects your store to app.pirkoo.com, where plans start from 1 store. You can try it free for 14 days, no credit card required. **[Start your free trial](https://app.pirkoo.com/signup)**
 
 = What is Pirkoo? =
 
@@ -31,7 +31,7 @@ Pirkoo is a Multi-Store WooCommerce Manager, made for store owners and for the a
 * ✅ Orders, refunds, customers and coupons, with order and stock changes
 * ✅ Product, category and stock reports
 * ✅ Nightly backups of the database and files, encrypted, kept 30 days, with restores of store data, setup, content or the whole site
-* ✅ Teams with roles, for agencies and their clients
+* ✅ Teams with roles, for store owners, agencies and their clients
 * ✅ In English and Brazilian Portuguese
 * 💥 14-day free trial, no credit card required (see the FAQ)
 
@@ -83,13 +83,13 @@ Your stores' orders and customers, updated every day, without slowing the stores
 * Sales by variation attribute, such as size or colour.
 * Products often bought together.
 
-= 👥 Made for Agencies & Teams =
+= 👥 Made for Store Owners, Agencies & Teams =
 
 * All your stores, or all your clients' stores, in one dashboard.
 * Invite your team as Owners, Admins, Members or Viewers.
 * Log in with a link sent to your email: no password to remember.
 * Use Pirkoo in English or Brazilian Portuguese.
-* White label: show the plugin under your agency's name, description and author on your clients' Plugins screens, or hide it there.
+* White label (Growth and Business plans): show the plugin under your agency's name, description and author on your clients' Plugins screens, or hide it there.
 
 = ⚡ Light on Your Store =
 
@@ -127,7 +127,7 @@ Once a day on its own, between 02:00 and 05:00 in your store's timezone (skipped
 
 The plugin is free; Pirkoo, the service it connects to, is paid. A person's first plan starts with a 14-day free trial, without a credit card: sign up at https://app.pirkoo.com/signup, choose a plan and connect your stores. Add a card before the trial ends to keep the plan; without one, the company is paused.
 
-Plans are for 10, 20 or 40 stores (more on request), paid monthly or yearly, with their prices, VAT included, on pirkoo.com and the app's Billing page. Every plan includes all of Pirkoo: every report for 12 months, the steps and plugins to fix each problem, uptime every 5 minutes with email alerts, daily PageSpeed, weekly broken links, one-click updates and installs, your whole team with roles, and white label. Plans are for businesses and are paid through Stripe; cancel at any time from the app's Billing page. A company without a plan, or holding more stores than its plan allows, is paused (dashboards and history stay; scans, the daily copies, updates and monitoring pause) until it removes stores or buys a plan.
+Plans are Solo (1 store), Growth (up to 5 stores) and Business (up to 10 stores), with more on request, paid monthly or yearly, with their prices, VAT included, on pirkoo.com and the app's Billing page. Every plan includes every report for 12 months, the steps and plugins to fix each problem, uptime every 5 minutes with email alerts, daily PageSpeed, weekly broken links, one-click updates and installs, and your whole team with roles. Growth and Business also include white label and your own domain for the app. Plans are for businesses and are paid through Stripe; cancel at any time from the app's Billing page. A company without a plan, or holding more stores than its plan allows, is paused (dashboards and history stay; scans, the daily copies, updates and monitoring pause) until it removes stores or buys a plan.
 
 = Does it send anything on its own? =
 
@@ -142,6 +142,9 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
 == Changelog ==
+
+= 0.17.3 =
+* Readme: Pirkoo is for store owners and agencies, and the plans are Solo (1 store), Growth (5) and Business (10); white label comes with Growth and Business. No change in what the plugin does.
 
 = 0.17.2 =
 * Privacy Policy updated (8 December 2026): it describes changing a store's orders, customers, coupons and products from the app, the history kept, and refunds recorded in WooCommerce without moving money. No change in what the plugin does.
