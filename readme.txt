@@ -1,10 +1,10 @@
-=== Pirkoo – Multi-Store WooCommerce Manager for Store Owners and Agencies ===
+=== Pirkoo: WooCommerce Panel for Store Owners and Agencies ===
 Contributors: tvarkom
-Tags: woocommerce, multi-store, monitoring, reports, uptime
+Tags: woocommerce, admin panel, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.17.4
+Stable tag: 0.17.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ Connect your WooCommerce stores to **Pirkoo** and see every store's health, sale
 
 = What is Pirkoo? =
 
-Pirkoo is a Multi-Store WooCommerce Manager, made for store owners and for the agencies that look after them. Connect a store in a click: Pirkoo checks it every day, watches it around the clock and turns its orders, customers and products into clear reports, next to all your other stores.
+Pirkoo is a WooCommerce panel for store owners and for the agencies that look after them. Connect a store in a click: Pirkoo checks it every day, watches it around the clock and turns its orders, customers and products into clear reports, next to all your other stores.
 
 **At a glance:**
 
@@ -142,6 +142,9 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
 == Changelog ==
+
+= 0.17.5 =
+* New name on WordPress.org: Pirkoo: WooCommerce Panel for Store Owners and Agencies. The Terms of Use (version 0.4.16) and the suggested privacy policy text describe Pirkoo the same way. No change in what the plugin does.
 
 = 0.17.4 =
 * The Terms of Use (version 0.4.15) shipped with the plugin say what Members and Customers can change: Members, a store's existing orders and stock; Customers, where the company allows it, content slots and menus, existing orders and stock. No change in what the plugin does.
