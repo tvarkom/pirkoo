@@ -3,7 +3,7 @@ Pirkoo
 
 For companies that use Pirkoo on their own domain: how we process, on their behalf, the account data of the people they invite as Customers.
 
-Last updated: 24 November 2026 (version 1.0)
+Last updated: 12 December 2026 (version 1.1)
 
 The terms on which MB TVARKOM SOFTWARE processes, on behalf of a company that uses Pirkoo on its own domain, the account data of the people that company invites as Customers, as Article 28 of the General Data Protection Regulation (EU) 2016/679 ("GDPR") requires.
 
@@ -30,7 +30,7 @@ You are the controller of your Customers' account data and we are your processor
 
 3.3 Purpose and nature: providing the app to your Customers on your domain and on app.pirkoo.com: inviting them, emailing their login links from your domain, logging them in, showing them the stores you give them, and keeping the records the Privacy Policy describes to run and secure the service.
 
-3.4 Retention: as the Privacy Policy states for each item. When a Customer leaves your company or is removed, their membership and the stores given to them are deleted at once; the account itself is deleted when it no longer belongs to any company or when the person deletes it.
+3.4 Retention: as the Privacy Policy states for each item. When a Customer leaves your company or is removed, their membership and the stores given to them are deleted at once; the account itself is deleted when it no longer belongs to any company or when the person deletes it. This addendum does not cover store data, including shoppers' data: the Terms of Use and the Privacy Policy say how long it is kept (while the store is connected, then 90 days after it is removed or its company's trial or plan ends, unless it is connected again).
 
 4. Your instructions
 --------------------
