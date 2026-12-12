@@ -3,7 +3,7 @@ Pirkoo
 
 The terms for using Pirkoo (WooCommerce Panel for Store Owners and Agencies): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
 
-Last updated: 12 December 2026 (version 0.4.18). A removed store's records, backups and key are kept 90 days from 12 December 2026. The other deletions after a disconnected store's shoppers and after a paid plan ends apply from 1 January 2027.
+Last updated: 12 December 2026 (version 0.4.19). A removed store's records, backups and key are kept 90 days from 12 December 2026. The other deletions after a disconnected store's shoppers and after a paid plan ends apply from 1 January 2027.
 
 Who we are
 ----------
@@ -19,9 +19,9 @@ For the WooCommerce stores your company connects, Pirkoo:
 
 * scans them, when someone in the company asks and once a day, and shows a health score, the checks that cost points, the measurements, the store's profile and how the score changes over time;
 
-* copies the store's orders, refunds, customers, products and coupons of the last 12 months when the store is first connected, then what changed, once a day, keeps them while the store stays connected, and shows them to the company's people;
+* copies the store's orders and refunds of the last 12 months, and its customers, products and coupons from the beginning, when the store is first connected, then what changed, once a day, keeps them while the store stays connected, and shows them to the company's people; it shows the phone numbers, street lines, checkout notes, order notes and custom fields that the order and customer pages ask the store for without keeping them, except an order's address change, which keeps the addresses before and after in its history;
 
-* shows the store's WordPress version, plugins and themes with their updates, its PHP errors of the last 7 days and the known vulnerabilities of what is installed, and updates a plugin, a theme or WordPress when an Owner or Admin asks for it;
+* shows the store's WordPress version, plugins and themes with their updates, its PHP errors of the last 7 days and the known vulnerabilities of what is installed, and updates a plugin or a theme when an Owner or Admin asks for it; WordPress itself is updated in wp-admin;
 
 * checks every 5 minutes that the store answers and emails the company's Owners and Admins when it doesn't and when it's back, tests its home page's performance once a day, and looks for broken links once a week;
 
@@ -29,13 +29,13 @@ For the WooCommerce stores your company connects, Pirkoo:
 
 * from Pirkoo 0.12, changes a store's orders (status, notes, the items of an order not yet completed, billing and shipping details; not refunds) when an Owner, an Admin or a Customer your company allows makes the change in the app, and products' stock when an Owner, an Admin, a Member or a Customer your company allows does;
 
-* from Pirkoo 0.13, backs up a store's WordPress database every night, encrypted, keeps each backup 30 days while the store is connected and 90 days after it's disconnected, removed, or its trial is paused or cancelled or paid plan ends, and lets an Owner or Admin download it; from Pirkoo 0.15, the backup also holds the site's files (wp-content, wp-config.php and .htaccess). From Pirkoo 0.14 an Owner or Admin can restore deleted orders, coupons and customers from a backup, and from 0.15 the store's setup, its content, or the whole site. A backup is a copy taken at one moment: changes made after it aren't in it, and we can't promise that every backup completes. Restoring puts back what was in the backup and replaces what changed since; Pirkoo shows what will change and takes a new backup before restoring the whole site, but your company decides to restore and is responsible for checking the result;
+* from Pirkoo 0.13, backs up a store's WordPress database every night, encrypted, keeps each backup 30 days while the store is connected and 90 days after it's disconnected, removed, or its trial is paused or cancelled or paid plan ends, and lets an Owner or Admin download it; a backup holds the store's database as it is, including the phone numbers, street lines, notes and custom fields the app doesn't otherwise keep; from Pirkoo 0.15, the backup also holds the site's files (wp-content, wp-config.php and .htaccess). From Pirkoo 0.14 an Owner or Admin can restore deleted orders, coupons and customers, the store's setup or its content from a backup, and from 0.15 the whole site. A backup is a copy taken at one moment: changes made after it aren't in it, and we can't promise that every backup completes. Restoring puts back what was in the backup and replaces what changed since; Pirkoo shows what will change and takes a new backup before restoring the whole site, but your company decides to restore and is responsible for checking the result;
 
 * prepares a client report of each store, of the month before on the 1st of each month and of any other period an Owner or Admin chooses, and, when an Owner or Admin sends it, emails it to the store's Customers and the addresses your company adds, under your company's name. Your company is responsible for having the right to email the people it adds.
 
 Our scanner and monitors load your store's public pages like a visitor would. The plugin sends data it reads on your store's server, including the store's business context, a profile of one checkout page load and the records above. What is collected, why, who else processes it and how long it's kept is described in our Privacy Policy (https://pirkoo.com/privacy/, also shipped with the plugin), which is part of how the service works.
 
-On your store, the plugin keeps its own settings, a small table of daily shop totals and short-lived working values, and for the checkout profile it uses a temporary cart that is never saved. It changes nothing else, except that it updates a plugin, a theme or WordPress when an Owner or Admin of your company starts that update in the app, it changes a content slot or a classic menu, adding an uploaded image to the store's media library, when someone your company allows does so in the app, it changes an order or a product's stock when someone your company allows does so in the app, and it restores what an Owner or Admin chooses from a backup. WooCommerce handles those changes as if they were made in wp-admin, including the emails it sends shoppers and the stock it adjusts; your company is responsible for the changes its people make. Uninstalling the plugin removes what it kept, but not the images it added to the media library.
+On your store, the plugin keeps its own settings, a small table of daily shop totals and short-lived working values, and for the checkout profile it uses a temporary cart that is never saved. It changes nothing else, except that it updates a plugin or a theme when an Owner or Admin of your company starts that update in the app (WordPress itself is updated in wp-admin), it changes a content slot or a classic menu, adding an uploaded image to the store's media library, when someone your company allows does so in the app, it changes an order or a product's stock when someone your company allows does so in the app, and it restores what an Owner or Admin chooses from a backup. WooCommerce handles those changes as if they were made in wp-admin, including the emails it sends shoppers and the stock it adjusts; your company is responsible for the changes its people make. Uninstalling the plugin removes what it kept, but not the images it added to the media library.
 
 Results describe your store at the moment of each scan or check, and can vary with traffic, hosting and caching.
 
@@ -46,7 +46,7 @@ Accounts and companies
 
 * A company holds stores and has people with roles: Owners manage everything, including deleting the company; Admins manage stores and people (except Owners) and start updates; Members see the company's pages, run scans and change its stores' existing orders and stock; Viewers see the company's pages; Customers see only the stores the company gives them, including those stores' shoppers' data, and change nothing, except, on each store where the company allows it, its content slots and menus, its existing orders (status, notes, items and addresses) and its stock. The company's Owners are responsible for who they invite, the roles they give and the stores they give to Customers: everyone in the company except Customers sees all its stores' data, including the shoppers' data in the store records.
 
-* A store is connected to one company at a time. Connecting it to another company ends the first connection; the first company keeps what it had until then, but not the scans run while the store is connected to the other company, and the store's shoppers are hidden from it at once and, from 1 January 2027, deleted 90 days later unless the store is connected to it again.
+* A store is connected to one company at a time. Connecting it to another company ends the first connection; the first company keeps what it had until then, but not the scans run while the store is connected to the other company, and what identifies the store's shoppers (names, email addresses, companies and the city, state, postcode and country fields kept; not phone numbers or street lines) is hidden from it at once and, from 1 January 2027, deleted 90 days later unless the store is connected to it again.
 
 * You may connect only stores you own or are authorized to manage, and you're responsible for having the right to send us the store's data described in the Privacy Policy. For the shoppers' data in the store records, the store is the data controller and we act on its behalf, as the Privacy Policy describes; ask privacy@pirkoo.com for a data processing agreement.
 
@@ -101,7 +101,7 @@ Results and updates
 
 Results are information to help you decide what to improve. They aren't a guarantee of any result, and you decide which changes to make. The fixes and plugins Pirkoo suggests are suggestions, not instructions.
 
-An update you start from the app runs on your store the way WordPress's own Dashboard → Updates does, and can break a store just as that can. Back up your store before updating or making changes, and test them on a staging copy where possible.
+An update of a plugin or a theme you start from the app runs on your store the way WordPress's own Dashboard → Updates does, and can break a store just as that can. WordPress itself is updated in wp-admin. Back up your store before updating or making changes, and test them on a staging copy where possible.
 
 Content changes made in the app go live on the store at once. Your company is responsible for what its people, including its Customers, publish through Pirkoo, and for having the right to use the images and texts they upload. Pirkoo changes only the slots and menus your company set up.
 
@@ -128,9 +128,9 @@ How we handle personal data is described in our Privacy Policy (https://pirkoo.c
 
 * A paused company keeps its pages and history; nothing is deleted for that reason, except a trial paused without a card or cancelled before its first payment, whose stores and data are deleted 90 days after the pause, and a company whose paid plan ended, whose stores and data are deleted 90 days after it ended. A store's records and backups stay while it is connected; scan results are kept 12 months after each scan.
 
-* A disconnected store's shoppers (names, email addresses, phone numbers, companies and addresses) are hidden from everyone in the company at once, and from 1 January 2027 deleted 90 days after the disconnection unless the store is connected to the company again; its other records and history stay.
+* A disconnected store's shoppers (names, email addresses, companies and the city, state, postcode and country fields Pirkoo keeps; not their phone numbers or street lines) are hidden from everyone in the company at once, and from 1 January 2027 deleted 90 days after the disconnection unless the store is connected to the company again; its other records and history stay, except an order's address change, which is removed with the shopper's data.
 
-* Removing a store takes it out of the company at once; for 90 days from its disconnection we keep its records, backup key and backups, and its Owners are emailed at least 7 days before we delete them, unless the store is connected again. Deleting the company deletes all of its stores' data, keys and backups. What was deleted can remain in our database snapshots for up to 7 days.
+* Removing a store takes it out of the company at once; for 90 days from its disconnection we keep its records, backup key and backups, and its Owners are emailed at least 7 days before we delete them, unless the store is connected again. Deleting the company deletes its stores and their records and keys at once; their backup objects are removed by retention, like a removed store's. What was deleted can remain in our database snapshots for up to 7 days.
 
 * The app has no export of its own. Before deleting a store or a company, ask privacy@pirkoo.com if you need a copy of your data; your rights under data protection law are in the Privacy Policy. Your store's own data stays on your store: Pirkoo holds a copy, never the original.
 
