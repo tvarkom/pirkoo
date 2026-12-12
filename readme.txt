@@ -4,7 +4,7 @@ Tags: woocommerce, admin panel, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.17.5
+Stable tag: 0.17.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -142,6 +142,9 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
 == Changelog ==
+
+= 0.17.6 =
+* Legal texts updated for the 90-day retention: Terms of Use 0.4.18 (12 December 2026), Privacy Policy (12 December 2026) and White Label DPA 1.1. No change in what the plugin does.
 
 = 0.17.5 =
 * New name on WordPress.org: Pirkoo: WooCommerce Panel for Store Owners and Agencies. The Terms of Use (version 0.4.16) and the suggested privacy policy text describe Pirkoo the same way. No change in what the plugin does.
