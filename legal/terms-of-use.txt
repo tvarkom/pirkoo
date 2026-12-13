@@ -1,9 +1,9 @@
 TERMS OF USE
 Pirkoo
 
-The terms for using Pirkoo (WooCommerce Panel for Store Owners and Agencies): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
+The terms for using Pirkoo (the all-in-one WooCommerce management and analytics panel): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
 
-Last updated: 12 December 2026 (version 0.4.19). A removed store's records, backups and key are kept 90 days from 12 December 2026. The other deletions after a disconnected store's shoppers and after a paid plan ends apply from 1 January 2027.
+Last updated: 13 December 2026 (version 0.4.20). A removed store's records, backups and key are kept 90 days from 12 December 2026. The other deletions after a disconnected store's shoppers and after a paid plan ends apply from 1 January 2027.
 
 Who we are
 ----------

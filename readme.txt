@@ -1,14 +1,14 @@
-=== Pirkoo: WooCommerce Panel for Store Owners and Agencies ===
+=== Pirkoo: All-in-One WooCommerce Management and Analytics Panel ===
 Contributors: tvarkom
 Tags: woocommerce, admin panel, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.17.7
+Stable tag: 0.17.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Manage, monitor and report on all your WooCommerce stores from one dashboard, with your team.
+Manage, monitor and report on all your WooCommerce stores from one panel, with your team.
 
 == Description ==
 
@@ -18,7 +18,7 @@ Connect your WooCommerce stores to **Pirkoo** and see every store's health, sale
 
 = What is Pirkoo? =
 
-Pirkoo is a WooCommerce panel for store owners and for the agencies that look after them. Connect a store in a click: Pirkoo checks it every day, watches it around the clock and turns its orders, customers and products into clear reports, next to all your other stores.
+Pirkoo is the all-in-one WooCommerce management and analytics panel for store owners and for the agencies that look after them. Connect a store in a click: Pirkoo checks it every day, watches it around the clock and turns its orders, customers and products into clear reports, next to all your other stores.
 
 **At a glance:**
 
@@ -142,6 +142,9 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
 == Changelog ==
+
+= 0.17.8 =
+* New name on WordPress.org: Pirkoo: All-in-One WooCommerce Management and Analytics Panel. Terms of Use 0.4.20; the suggested privacy notice describes the shoppers' fields read live. No change in what the plugin does.
 
 = 0.17.7 =
 * Legal texts corrected to match what the app does: Terms of Use 0.4.19 (12 December 2026) and Privacy Policy (12 December 2026). The first copy holds the last 12 months of orders and refunds, and customers, products and coupons from the store's beginning; phone numbers, street lines, checkout notes, order notes and custom fields are read live and not kept, except an order's address change in the history; WordPress itself is updated in wp-admin; setup and content restores are from 0.14. No change in what the plugin does.
