@@ -4,7 +4,7 @@ Tags: woocommerce, admin panel, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.17.10
+Stable tag: 0.17.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -142,6 +142,9 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
 == Changelog ==
+
+= 0.17.11 =
+* Legal texts updated for the free trial started in the app (PIRKOO-325): Terms of Use 0.4.23 (14 December 2026) and Privacy Policy (14 December 2026) say the trial starts in Pirkoo without Stripe, white label and the own domain need an active paid plan, and an account is locked when the trial ends without a subscription or a paid plan ends unpaid or cancelled. The readme says the same. No change in what the plugin does.
 
 = 0.17.10 =
 * Legal texts corrected: Terms of Use 0.4.22 (14 December 2026). Deleted data can remain in database snapshots for up to 5 days and in the off-site backup for up to 7 days; the Privacy Policy already described both. No change in what the plugin does.
