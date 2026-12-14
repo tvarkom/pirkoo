@@ -3,7 +3,7 @@ Pirkoo
 
 The terms for using Pirkoo (the all-in-one WooCommerce management and analytics panel): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
 
-Last updated: 13 December 2026 (version 0.4.20). A removed store's records, backups and key are kept 90 days from 12 December 2026. The other deletions after a disconnected store's shoppers and after a paid plan ends apply from 1 January 2027.
+Last updated: 14 December 2026 (version 0.4.21). A removed store's records, backups and key are kept 90 days from 12 December 2026. The other deletions after a disconnected store's shoppers and after a paid plan ends apply from 1 January 2027.
 
 Who we are
 ----------
@@ -27,7 +27,7 @@ For the WooCommerce stores your company connects, Pirkoo:
 
 * changes the content slots and the classic WordPress menus your company sets up for a store, when an Owner, an Admin or a Customer your company allows makes the change in the app;
 
-* from Pirkoo 0.12, changes a store's orders (status, notes, the items of an order not yet completed, billing and shipping details; not refunds) when an Owner, an Admin or a Customer your company allows makes the change in the app, and products' stock when an Owner, an Admin, a Member or a Customer your company allows does;
+* from Pirkoo 0.12, changes a store's orders in the app when an Owner, an Admin, a Member or a Customer your company allows makes the change: status, notes and the items of an order not yet completed, and, for an Owner, an Admin or a Member, coupons, totals, payment and fulfillment; billing and shipping details only when an Owner, an Admin or a Customer your company allows makes the change, not a Member; not refunds. Products' stock changes when an Owner, an Admin, a Member or a Customer your company allows makes the change;
 
 * from Pirkoo 0.13, backs up a store's WordPress database every night, encrypted, keeps each backup 30 days while the store is connected and 90 days after it's disconnected, removed, or its trial is paused or cancelled or paid plan ends, and lets an Owner or Admin download it; a backup holds the store's database as it is, including the phone numbers, street lines, notes and custom fields the app doesn't otherwise keep; from Pirkoo 0.15, the backup also holds the site's files (wp-content, wp-config.php and .htaccess). From Pirkoo 0.14 an Owner or Admin can restore deleted orders, coupons and customers, the store's setup or its content from a backup, and from 0.15 the whole site. A backup is a copy taken at one moment: changes made after it aren't in it, and we can't promise that every backup completes. Restoring puts back what was in the backup and replaces what changed since; Pirkoo shows what will change and takes a new backup before restoring the whole site, but your company decides to restore and is responsible for checking the result;
 
@@ -44,7 +44,7 @@ Accounts and companies
 
 * You log in with your email address; keep access to it private, because it's how you get in.
 
-* A company holds stores and has people with roles: Owners manage everything, including deleting the company; Admins manage stores and people (except Owners) and start updates; Members see the company's pages, run scans and change its stores' existing orders and stock; Viewers see the company's pages; Customers see only the stores the company gives them, including those stores' shoppers' data, and change nothing, except, on each store where the company allows it, its content slots and menus, its existing orders (status, notes, items and addresses) and its stock. The company's Owners are responsible for who they invite, the roles they give and the stores they give to Customers: everyone in the company except Customers sees all its stores' data, including the shoppers' data in the store records.
+* A company holds stores and has people with roles: Owners manage everything, including deleting the company; Admins manage stores and people (except Owners) and start updates; Members see the company's pages, run scans and change its stores' existing orders (except billing and shipping addresses) and stock; Viewers see the company's pages; Customers see only the stores the company gives them, including those stores' shoppers' data, and change nothing, except, on each store where the company allows it, its content slots and menus, its existing orders (status, notes, items and addresses) and its stock. The company's Owners are responsible for who they invite, the roles they give and the stores they give to Customers: Owners and Admins see all its stores' data, including the shoppers' data in the store records; Members and Viewers see the stores' orders, products and reports without what identifies the shoppers.
 
 * A store is connected to one company at a time. Connecting it to another company ends the first connection; the first company keeps what it had until then, but not the scans run while the store is connected to the other company, and what identifies the store's shoppers (names, email addresses, companies and the city, state, postcode and country fields kept; not phone numbers or street lines) is hidden from it at once and, from 1 January 2027, deleted 90 days later unless the store is connected to it again.
 
