@@ -72,3 +72,21 @@ msgstr "O Pirkoo é um serviço pago: experimente grátis por 14 dias, sem cart�
 
 msgid "Start your free trial"
 msgstr "Comece seu teste grátis"
+
+msgid "Plugin active. You can now close this window."
+msgstr "Plugin ativo. Você já pode fechar esta janela."
+
+msgid "Paste this one-time code into Pirkoo on the Add a store page to connect this store. It works once, within 10 minutes."
+msgstr "Cole este código de uso único no Pirkoo, na página Adicionar loja, para conectar esta loja. Ele funciona uma vez, por 10 minutos."
+
+msgid "Connection code"
+msgstr "Código de conexão"
+
+msgid "Copy code"
+msgstr "Copiar código"
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Too many wrong codes. Get a new code from the store's admin."
+msgstr "Códigos errados demais. Obtenha um novo código no painel da loja."

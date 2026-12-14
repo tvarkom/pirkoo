@@ -111,6 +111,77 @@ class Pirkoo_Connect_Test extends Pirkoo_Test_Case {
 	}
 
 	/**
+	 * Renders the pairing page as an administrator and returns its code.
+	 *
+	 * @return string
+	 */
+	private function pairing_code() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET['pair'] = '1';
+		ob_start();
+		try {
+			pirkoo_render_connect_page();
+		} finally {
+			$html = (string) ob_get_clean();
+			unset( $_GET['pair'] );
+		}
+		$this->assertStringContainsString( 'Plugin active. You can now close this window.', $html );
+		$this->assertStringContainsString( 'Copy code', $html );
+		$this->assertMatchesRegularExpression( '/id="pirkoo-pair-code" value="([0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4})"/', $html );
+		preg_match( '/id="pirkoo-pair-code" value="([^"]+)"/', $html, $matches );
+		return $matches[1];
+	}
+
+	/**
+	 * The pairing page shows a one-time code; the app exchanges it for the secret, with or without
+	 * its dashes and in any letter case (0.18.0, PIRKOO-335).
+	 */
+	public function test_pairing_code_is_shown_and_exchanged_once() {
+		$code     = $this->pairing_code();
+		$settings = pirkoo_settings();
+		$this->assertSame( hash( 'sha256', pirkoo_pairing_normalize( $code ) ), $settings['code_hash'] );
+		$this->assertGreaterThan( time(), $settings['code_expires'] );
+		$this->assertSame( 0, $settings['code_attempts'] );
+		$this->assertFalse( pirkoo_is_connected() );
+
+		$loose    = strtolower( str_replace( '-', '', $code ) );
+		$response = $this->rest_post( '/pirkoo/v1/connect', (string) wp_json_encode( array( 'code' => $loose ) ) );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertTrue( pirkoo_is_connected() );
+		$this->assertSame( '', pirkoo_settings()['code_hash'] );
+		$this->assertSame( 0, pirkoo_settings()['code_attempts'] );
+
+		$again = $this->rest_post( '/pirkoo/v1/connect', (string) wp_json_encode( array( 'code' => $code ) ) );
+		$this->assertSame( 403, $again->get_status(), 'A pairing code works once.' );
+	}
+
+	/**
+	 * Five wrong codes drop the pairing code (0.18.0, PIRKOO-335).
+	 */
+	public function test_pairing_code_is_dropped_after_five_wrong_attempts() {
+		$code = $this->pairing_code();
+		for ( $i = 1; $i <= 4; $i++ ) {
+			$wrong = $this->rest_post( '/pirkoo/v1/connect', (string) wp_json_encode( array( 'code' => 'WRONG-CODE-' . $i ) ) );
+			$this->assertSame( 403, $wrong->get_status() );
+			$this->assertSame( $i, pirkoo_settings()['code_attempts'] );
+		}
+		$last = $this->rest_post( '/pirkoo/v1/connect', (string) wp_json_encode( array( 'code' => 'WRONG-CODE-5' ) ) );
+		$this->assertSame( 429, $last->get_status() );
+		$this->assertSame( 'pirkoo_too_many_attempts', $last->as_error()->get_error_code() );
+		$this->assertSame( '', pirkoo_settings()['code_hash'] );
+		$this->assertSame( 0, pirkoo_settings()['code_attempts'] );
+		$this->assertSame( 403, $this->rest_post( '/pirkoo/v1/connect', (string) wp_json_encode( array( 'code' => $code ) ) )->get_status() );
+		$this->assertFalse( pirkoo_is_connected() );
+	}
+
+	public function test_pairing_code_normalization() {
+		$this->assertSame( 'ABCDEFGHJKMN', pirkoo_pairing_normalize( 'abcd-efgh-jkmn' ) );
+		$this->assertSame( '012345678901', pirkoo_pairing_normalize( 'o1234567 89ol' ) );
+		$this->assertSame( '', pirkoo_pairing_normalize( 'too-short' ) );
+		$this->assertSame( '', pirkoo_pairing_normalize( 'ABCD-EFGH-JKMU' ) );
+	}
+
+	/**
 	 * The signature format both sides implement: the app's storelink tests use this same vector.
 	 */
 	public function test_signature_vector() {
