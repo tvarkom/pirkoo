@@ -4,7 +4,7 @@ Tags: woocommerce, admin panel, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.17.12
+Stable tag: 0.17.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -153,6 +153,9 @@ Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnos
 8. White label (Growth and Business, with an active paid subscription): show the plugin under your agency's name in your clients' WordPress admin.
 
 == Changelog ==
+
+= 0.17.13 =
+* Readme: product screenshots added to the WordPress.org directory (PIRKOO-332). No change in what the plugin does.
 
 = 0.17.12 =
 * Readme: login is with a 6-digit code sent by email, not a link (PIRKOO-326).
