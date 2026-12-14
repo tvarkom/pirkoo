@@ -53,7 +53,7 @@ jobs:
       WP_TESTS_DB_HOST: 127.0.0.1
       WP_TESTS_DB_PASSWORD: root
       WP_CORE_DIR: /tmp/wordpress
-      WP_VERSION: 7.1.3 # Tested up to in readme.txt
+      WP_VERSION: 7.2 # Tested up to in readme.txt
       WC_VERSION: 11.2.1
     steps:
       - uses: actions/checkout@v4
