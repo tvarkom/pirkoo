@@ -89,7 +89,7 @@ Your stores' orders and customers, updated every day, without slowing the stores
 * Invite your team as Owners, Admins, Members or Viewers.
 * Log in with a link sent to your email: no password to remember.
 * Use Pirkoo in English or Brazilian Portuguese.
-* White label (Growth and Business plans): show the plugin under your agency's name, description and author on your clients' Plugins screens, or hide it there.
+* White label (Growth and Business plans, with an active paid subscription): show the plugin under your agency's name, description and author on your clients' Plugins screens, or hide it there.
 
 = ⚡ Light on Your Store =
 
@@ -125,9 +125,9 @@ Once a day on its own, between 02:00 and 05:00 in your store's timezone (skipped
 
 = How much does Pirkoo cost? =
 
-The plugin is free; Pirkoo, the service it connects to, is paid. A person's first plan starts with a 14-day free trial, without a credit card: sign up at https://app.pirkoo.com/signup, choose a plan and connect your stores. Add a card before the trial ends to keep the plan; without one, the company is paused.
+The plugin is free; Pirkoo, the service it connects to, is paid. A person's first plan starts with a 14-day free trial, without a credit card: sign up at https://app.pirkoo.com/signup, choose a plan and connect your stores. The trial starts in the app, with no Stripe screen. Subscribe before it ends to keep the plan; without a subscription, the account is locked when the trial ends, only its Owner can open the app to choose a plan, and its stores pause. If no plan is bought, the stores and their data are deleted 90 days after the trial ends; Owners are emailed at least 7 days before.
 
-Plans are Solo (1 store), Growth (up to 5 stores) and Business (up to 10 stores), with more on request, paid monthly or yearly, with their prices, VAT included, on pirkoo.com and the app's Billing page. Every plan includes every report for 12 months, the steps and plugins to fix each problem, uptime every 5 minutes with email alerts, daily PageSpeed, weekly broken links, one-click updates and installs, and your whole team with roles. Growth and Business also include white label and your own domain for the app. Plans are for businesses and are paid through Stripe; cancel at any time from the app's Billing page. A company without a plan, or holding more stores than its plan allows, is paused (dashboards and history stay; scans, the daily copies, updates and monitoring pause) until it removes stores or buys a plan.
+Plans are Solo (1 store), Growth (up to 5 stores) and Business (up to 10 stores), with more on request, paid monthly or yearly, with their prices, VAT included, on pirkoo.com and the app's Billing page. Every plan includes every report for 12 months, the steps and plugins to fix each problem, uptime every 5 minutes with email alerts, daily PageSpeed, weekly broken links, one-click updates and installs, and your whole team with roles. Growth and Business also include white label and your own domain for the app, with an active paid subscription (not during the trial). Plans are for businesses and are paid through Stripe; subscribe or cancel at any time from the app's Billing page. A company whose trial ended without a subscription, or whose paid plan ended (not while Stripe retries a payment), is locked: only its Owner can open the app, to choose a plan and subscribe, and its stores pause. A company holding more stores than its plan allows keeps its pages and history; its scans, daily copies, updates and monitoring pause until it removes stores or buys a plan.
 
 = Does it send anything on its own? =
 
