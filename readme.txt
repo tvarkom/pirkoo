@@ -141,6 +141,17 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
+== Screenshots ==
+
+1. All your stores in one dashboard, with each store's health score and what needs attention.
+2. Every check in the health scan, with what was measured, how to fix it and plugins that can help.
+3. Uptime monitoring every 5 minutes, with response time, HTTPS certificate expiry and incidents.
+4. Sales reports with net revenue, orders, refunds and what sold.
+5. Top-selling products and categories.
+6. Client reports with sales, care and the work done, ready to edit and send.
+7. Nightly encrypted backups of the store's database and files, kept for 30 days, with restores.
+8. White label (Growth and Business, with an active paid subscription): show the plugin under your agency's name in your clients' WordPress admin.
+
 == Changelog ==
 
 = 0.17.12 =
