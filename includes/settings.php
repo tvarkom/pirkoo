@@ -15,31 +15,35 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - secret:       the connection secret shared with app.pirkoo.com, "" when not connected. Only
  *                 requests signed with it are answered (includes/connect.php).
  * - connected_at: when the store was connected (Unix seconds), 0 when not.
- * - code_hash:    sha256 of the one-time connection code while a connection is being made, "".
- * - code_expires: when that code stops working (Unix seconds).
- * - relay:        whether the store is connected in relay mode (includes/relay.php): it collects
- *                 the app's requests itself, because its firewall blocks them.
+ * - code_hash:     sha256 of the one-time connection code while a connection is being made, "".
+ * - code_expires:  when that code stops working (Unix seconds).
+ * - code_attempts: failed exchanges of that code since it was made (0.18.0, PIRKOO-335): the code
+ *                  is dropped after PIRKOO_CODE_ATTEMPTS wrong ones.
+ * - relay:         whether the store is connected in relay mode (includes/relay.php): it collects
+ *                  the app's requests itself, because its firewall blocks them.
  *
- * @return array{secret: string, connected_at: int, code_hash: string, code_expires: int, relay: bool}
+ * @return array{secret: string, connected_at: int, code_hash: string, code_expires: int, code_attempts: int, relay: bool}
  */
 function pirkoo_settings() {
 	$saved    = get_option( PIRKOO_OPTION, array() );
 	$settings = wp_parse_args(
 		is_array( $saved ) ? $saved : array(),
 		array(
-			'secret'       => '',
-			'connected_at' => 0,
-			'code_hash'    => '',
-			'code_expires' => 0,
-			'relay'        => false,
+			'secret'        => '',
+			'connected_at'  => 0,
+			'code_hash'     => '',
+			'code_expires'  => 0,
+			'code_attempts' => 0,
+			'relay'         => false,
 		)
 	);
 	return array(
-		'secret'       => (string) $settings['secret'],
-		'connected_at' => (int) $settings['connected_at'],
-		'code_hash'    => (string) $settings['code_hash'],
-		'code_expires' => (int) $settings['code_expires'],
-		'relay'        => (bool) $settings['relay'],
+		'secret'        => (string) $settings['secret'],
+		'connected_at'  => (int) $settings['connected_at'],
+		'code_hash'     => (string) $settings['code_hash'],
+		'code_expires'  => (int) $settings['code_expires'],
+		'code_attempts' => (int) $settings['code_attempts'],
+		'relay'         => (bool) $settings['relay'],
 	);
 }
 
@@ -76,10 +80,11 @@ function pirkoo_upgrade() {
 		update_option(
 			PIRKOO_OPTION,
 			array(
-				'secret'       => isset( $saved['secret'] ) ? (string) $saved['secret'] : '',
-				'connected_at' => isset( $saved['secret'] ) ? (int) $saved['connected_at'] : 0,
-				'code_hash'    => '',
-				'code_expires' => 0,
+				'secret'        => isset( $saved['secret'] ) ? (string) $saved['secret'] : '',
+				'connected_at'  => isset( $saved['secret'] ) ? (int) $saved['connected_at'] : 0,
+				'code_hash'     => '',
+				'code_expires'  => 0,
+				'code_attempts' => 0,
 			),
 			false
 		);

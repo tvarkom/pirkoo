@@ -152,11 +152,12 @@ function pirkoo_handle_relay() {
 	$secret = pirkoo_random_token();
 	pirkoo_update_settings(
 		array(
-			'secret'       => $secret,
-			'connected_at' => time(),
-			'relay'        => true,
-			'code_hash'    => '',
-			'code_expires' => 0,
+			'secret'        => $secret,
+			'connected_at'  => time(),
+			'relay'         => true,
+			'code_hash'     => '',
+			'code_expires'  => 0,
+			'code_attempts' => 0,
 		)
 	);
 	$response = wp_remote_post(

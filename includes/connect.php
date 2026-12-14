@@ -27,6 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'PIRKOO_CODE_LIFETIME', 10 * MINUTE_IN_SECONDS );
 define( 'PIRKOO_CLOCK_SKEW', 5 * MINUTE_IN_SECONDS );
+define( 'PIRKOO_CODE_ATTEMPTS', 5 );
+define( 'PIRKOO_PAIR_ALPHABET', '0123456789ABCDEFGHJKMNPQRSTVWXYZ' );
 
 /**
  * The store's origin as app.pirkoo.com keeps it: scheme and host of the home URL, lowercase, no
@@ -47,6 +49,42 @@ function pirkoo_store_origin() {
  */
 function pirkoo_random_token() {
 	return rtrim( strtr( base64_encode( random_bytes( 32 ) ), '+/', '-_' ), '=' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- base64url of random bytes, not obfuscation.
+}
+
+/**
+ * A pairing code shown in the store's admin for the app's Add a store screen (0.18.0, PIRKOO-335):
+ * 12 characters of Crockford's base32 (no I, L, O or U), in three groups of four. It is one-time,
+ * lasts PIRKOO_CODE_LIFETIME and is dropped after PIRKOO_CODE_ATTEMPTS wrong exchanges.
+ *
+ * @return string
+ */
+function pirkoo_pairing_code() {
+	$chars = '';
+	$max   = strlen( PIRKOO_PAIR_ALPHABET ) - 1;
+	for ( $i = 0; $i < 12; $i++ ) {
+		$chars .= PIRKOO_PAIR_ALPHABET[ random_int( 0, $max ) ];
+	}
+	return substr( $chars, 0, 4 ) . '-' . substr( $chars, 4, 4 ) . '-' . substr( $chars, 8, 4 );
+}
+
+/**
+ * A pairing code without its dashes or spaces, in capitals (Crockford's look-alikes O, I and L
+ * become 0, 1 and 1), or "" when $raw isn't a pairing code.
+ *
+ * @param mixed $raw The code as typed or sent.
+ * @return string
+ */
+function pirkoo_pairing_normalize( $raw ) {
+	$code = strtoupper( (string) preg_replace( '/[^0-9A-Za-z]/', '', (string) $raw ) );
+	$code = strtr(
+		$code,
+		array(
+			'O' => '0',
+			'I' => '1',
+			'L' => '1',
+		)
+	);
+	return 1 === preg_match( '/^[0-9A-HJKMNP-TV-Z]{12}$/', $code ) ? $code : '';
 }
 
 /**
@@ -146,8 +184,9 @@ function pirkoo_handle_connect() {
 	$code = pirkoo_random_token();
 	pirkoo_update_settings(
 		array(
-			'code_hash'    => hash( 'sha256', $code ),
-			'code_expires' => time() + PIRKOO_CODE_LIFETIME,
+			'code_hash'     => hash( 'sha256', $code ),
+			'code_expires'  => time() + PIRKOO_CODE_LIFETIME,
+			'code_attempts' => 0,
 		)
 	);
 	$query = array(
@@ -216,8 +255,10 @@ function pirkoo_render_connect_page() {
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only carried to the form; the button's post is checked.
 	$setup = isset( $_GET['setup'] ) ? pirkoo_setup_token( sanitize_text_field( wp_unslash( $_GET['setup'] ) ) ) : '';
-	$name  = wp_strip_all_tags( get_bloginfo( 'name' ) );
-	$host  = (string) wp_parse_url( pirkoo_store_origin(), PHP_URL_HOST );
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read only to show the pairing code; it changes nothing else.
+	$pair = isset( $_GET['pair'] ) ? sanitize_text_field( wp_unslash( $_GET['pair'] ) ) : '';
+	$name = wp_strip_all_tags( get_bloginfo( 'name' ) );
+	$host = (string) wp_parse_url( pirkoo_store_origin(), PHP_URL_HOST );
 	echo '<div class="wrap"><h1>' . esc_html__( 'Connect to Pirkoo', 'pirkoo' ) . '</h1>';
 	if ( pirkoo_is_connected() ) {
 		echo '<p>' . esc_html__( 'This store is already connected to Pirkoo.', 'pirkoo' ) . '</p>';
@@ -226,6 +267,26 @@ function pirkoo_render_connect_page() {
 	}
 	if ( ! current_user_can( 'manage_woocommerce' ) ) {
 		echo '<p>' . esc_html__( 'Connecting a store needs a user who can manage WooCommerce.', 'pirkoo' ) . '</p></div>';
+		return;
+	}
+	if ( '1' === $pair ) {
+		$code = pirkoo_pairing_code();
+		pirkoo_update_settings(
+			array(
+				'code_hash'     => hash( 'sha256', pirkoo_pairing_normalize( $code ) ),
+				'code_expires'  => time() + PIRKOO_CODE_LIFETIME,
+				'code_attempts' => 0,
+			)
+		);
+		echo '<p><strong>' . esc_html__( 'Plugin active. You can now close this window.', 'pirkoo' ) . '</strong></p>';
+		echo '<p>' . esc_html__( 'Paste this one-time code into Pirkoo on the Add a store page to connect this store. It works once, within 10 minutes.', 'pirkoo' ) . '</p>';
+		echo '<p><input type="text" id="pirkoo-pair-code" value="' . esc_attr( $code ) . '" readonly style="font-size:28px;letter-spacing:4px;text-align:center;width:340px;max-width:100%;padding:10px;text-transform:uppercase;" aria-label="' . esc_attr__( 'Connection code', 'pirkoo' ) . '"></p>';
+		echo '<p><button type="button" class="button button-primary" id="pirkoo-pair-copy">' . esc_html__( 'Copy code', 'pirkoo' ) . '</button></p>';
+		$copy   = wp_json_encode( __( 'Copy code', 'pirkoo' ) );
+		$copied = wp_json_encode( __( 'Copied', 'pirkoo' ) );
+		$script = '(function(){var c=document.getElementById("pirkoo-pair-code"),b=document.getElementById("pirkoo-pair-copy");if(!c||!b){return;}c.addEventListener("click",function(){c.select();});if(navigator.clipboard){b.addEventListener("click",function(){navigator.clipboard.writeText(c.value).then(function(){b.textContent=' . $copied . ';window.setTimeout(function(){b.textContent=' . $copy . ';},2000);});});}})();';
+		wp_print_inline_script_tag( $script );
+		echo '</div>';
 		return;
 	}
 	echo '<p>' . sprintf(
@@ -282,11 +343,12 @@ function pirkoo_forget_connection() {
 	delete_option( PIRKOO_WHITE_LABEL_OPTION );
 	pirkoo_update_settings(
 		array(
-			'secret'       => '',
-			'connected_at' => 0,
-			'code_hash'    => '',
-			'code_expires' => 0,
-			'relay'        => false,
+			'secret'        => '',
+			'connected_at'  => 0,
+			'code_hash'     => '',
+			'code_expires'  => 0,
+			'code_attempts' => 0,
+			'relay'         => false,
 		)
 	);
 	wp_clear_scheduled_hook( PIRKOO_RELAY_HOOK );
@@ -420,17 +482,38 @@ function pirkoo_rest_allow_own_routes( $result ) {
 function pirkoo_rest_connect( WP_REST_Request $request ) {
 	$code     = $request->get_param( 'code' );
 	$settings = pirkoo_settings();
-	if ( ! is_string( $code ) || '' === $settings['code_hash'] || $settings['code_expires'] < time() || ! hash_equals( $settings['code_hash'], hash( 'sha256', $code ) ) ) {
+	if ( ! is_string( $code ) || strlen( $code ) > 128 || '' === $settings['code_hash'] || $settings['code_expires'] < time() ) {
+		return new WP_Error( 'pirkoo_invalid_code', 'Unknown, used or expired connection code.', array( 'status' => 403 ) );
+	}
+	// The long code of the Connect to Pirkoo button, or a pairing code (0.18.0) typed in capitals or
+	// not, with or without its dashes.
+	$pairing = pirkoo_pairing_normalize( $code );
+	$matches = hash_equals( $settings['code_hash'], hash( 'sha256', $code ) )
+		|| ( '' !== $pairing && hash_equals( $settings['code_hash'], hash( 'sha256', $pairing ) ) );
+	if ( ! $matches ) {
+		$attempts = $settings['code_attempts'] + 1;
+		if ( $attempts >= PIRKOO_CODE_ATTEMPTS ) {
+			pirkoo_update_settings(
+				array(
+					'code_hash'     => '',
+					'code_expires'  => 0,
+					'code_attempts' => 0,
+				)
+			);
+			return new WP_Error( 'pirkoo_too_many_attempts', 'Too many wrong codes. Get a new code from the store\'s admin.', array( 'status' => 429 ) );
+		}
+		pirkoo_update_settings( array( 'code_attempts' => $attempts ) );
 		return new WP_Error( 'pirkoo_invalid_code', 'Unknown, used or expired connection code.', array( 'status' => 403 ) );
 	}
 	$secret = pirkoo_random_token();
 	pirkoo_update_settings(
 		array(
-			'secret'       => $secret,
-			'connected_at' => time(),
-			'code_hash'    => '',
-			'code_expires' => 0,
-			'relay'        => false,
+			'secret'        => $secret,
+			'connected_at'  => time(),
+			'code_hash'     => '',
+			'code_expires'  => 0,
+			'code_attempts' => 0,
+			'relay'         => false,
 		)
 	);
 	wp_clear_scheduled_hook( PIRKOO_RELAY_HOOK );
