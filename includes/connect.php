@@ -76,7 +76,14 @@ function pirkoo_pairing_code() {
  */
 function pirkoo_pairing_normalize( $raw ) {
 	$code = strtoupper( (string) preg_replace( '/[^0-9A-Za-z]/', '', (string) $raw ) );
-	$code = strtr( $code, array( 'O' => '0', 'I' => '1', 'L' => '1' ) );
+	$code = strtr(
+		$code,
+		array(
+			'O' => '0',
+			'I' => '1',
+			'L' => '1',
+		)
+	);
 	return 1 === preg_match( '/^[0-9A-HJKMNP-TV-Z]{12}$/', $code ) ? $code : '';
 }
 
