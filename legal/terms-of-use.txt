@@ -3,7 +3,7 @@ Pirkoo
 
 The terms for using Pirkoo (the all-in-one WooCommerce management and analytics panel): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
 
-Last updated: 14 December 2026 (version 0.4.21). A removed store's records, backups and key are kept 90 days from 12 December 2026. The other deletions after a disconnected store's shoppers and after a paid plan ends apply from 1 January 2027.
+Last updated: 14 December 2026 (version 0.4.22). A removed store's records, backups and key are kept 90 days from 12 December 2026. The other deletions after a disconnected store's shoppers and after a paid plan ends apply from 1 January 2027.
 
 Who we are
 ----------
@@ -130,7 +130,7 @@ How we handle personal data is described in our Privacy Policy (https://pirkoo.c
 
 * A disconnected store's shoppers (names, email addresses, companies and the city, state, postcode and country fields Pirkoo keeps; not their phone numbers or street lines) are hidden from everyone in the company at once, and from 1 January 2027 deleted 90 days after the disconnection unless the store is connected to the company again; its other records and history stay, except an order's address change, which is removed with the shopper's data.
 
-* Removing a store takes it out of the company at once; for 90 days from its disconnection we keep its records, backup key and backups, and its Owners are emailed at least 7 days before we delete them, unless the store is connected again. Deleting the company deletes its stores and their records and keys at once; their backup objects are removed by retention, like a removed store's. What was deleted can remain in our database snapshots for up to 7 days.
+* Removing a store takes it out of the company at once; for 90 days from its disconnection we keep its records, backup key and backups, and its Owners are emailed at least 7 days before we delete them, unless the store is connected again. Deleting the company deletes its stores and their records and keys at once; their backup objects are removed by retention, like a removed store's. What was deleted can remain in our database snapshots for up to 5 days and in our off-site backup for up to 7 days.
 
 * The app has no export of its own. Before deleting a store or a company, ask privacy@pirkoo.com if you need a copy of your data; your rights under data protection law are in the Privacy Policy. Your store's own data stays on your store: Pirkoo holds a copy, never the original.
 
