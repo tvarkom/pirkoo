@@ -4,7 +4,7 @@ Tags: woocommerce, admin panel, monitoring, reports, uptime
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.17.11
+Stable tag: 0.17.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -87,7 +87,7 @@ Your stores' orders and customers, updated every day, without slowing the stores
 
 * All your stores, or all your clients' stores, in one dashboard.
 * Invite your team as Owners, Admins, Members or Viewers.
-* Log in with a link sent to your email: no password to remember.
+* Log in with a 6-digit code sent to your email: no password to remember.
 * Use Pirkoo in English or Brazilian Portuguese.
 * White label (Growth and Business plans, with an active paid subscription): show the plugin under your agency's name, description and author on your clients' Plugins screens, or hide it there.
 
@@ -142,6 +142,10 @@ The Connect and Disconnect links are built with WordPress's own admin address (`
 Pirkoo is made by tvarkom (MB TVARKOM SOFTWARE, Lithuania), which builds diagnostic tools for WooCommerce stores. Contact: support@pirkoo.com.
 
 == Changelog ==
+
+= 0.17.12 =
+* Readme: login is with a 6-digit code sent by email, not a link (PIRKOO-326).
+* Privacy Policy corrected to match what the app does (14 December 2026): Owners and Admins can change every product field the app offers; Members and the Customers the company allows change only its stock, description, short description and categories; tags stay as the store has them (PIRKOO-327). No change in what the plugin does.
 
 = 0.17.11 =
 * Legal texts updated for the free trial started in the app (PIRKOO-325): Terms of Use 0.4.23 (14 December 2026) and Privacy Policy (14 December 2026) say the trial starts in Pirkoo without Stripe, white label and the own domain need an active paid plan, and an account is locked when the trial ends without a subscription or a paid plan ends unpaid or cancelled. The readme says the same. No change in what the plugin does.
