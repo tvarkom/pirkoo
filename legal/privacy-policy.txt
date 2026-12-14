@@ -3,7 +3,7 @@ Pirkoo
 
 What personal data Pirkoo handles (the app at app.pirkoo.com, the WooCommerce plugin that connects your store to it, and the website pirkoo.com), why, who processes it for us and how long we keep it. Pirkoo is made by tvarkom.
 
-Last updated: 12 December 2026
+Last updated: 14 December 2026
 
 Who we are
 ----------
@@ -93,7 +93,7 @@ The order and customer pages ask the store's plugin for the phone numbers, stree
 
 * Products and variations: name, SKU, type, status, regular price and price, stock settings and quantity, categories, attributes, the address of the product's page and of its thumbnail image, and when they were created and changed. Coupons: code, type, amount, description, dates, how many times used, usage restrictions (such as minimum spend, usage limits and the products and categories they apply to; for a coupon limited to certain email addresses, only how many there are, not the addresses) and custom fields, as for orders.
 
-For the shoppers' data in these records, the store is the data controller and we process it on the store's behalf, under the store's instructions, only to show it to the people in the store's company on app.pirkoo.com: we don't contact shoppers, combine their data across stores, use it for our statistics or share it with anyone but the providers below. Stores that need a data processing agreement can ask for one at privacy@pirkoo.com. Shoppers with a request about their data should contact the store; we help the store answer it.
+For the shoppers' data in these records, the store is the data controller and we process it on the store's behalf, under the store's instructions, only to show it to the company's Owners and Admins, and to a Customer for the stores given to them, on app.pirkoo.com: we don't contact shoppers, combine their data across stores, use it for our statistics or share it with anyone but the providers below. Stores that need a data processing agreement can ask for one at privacy@pirkoo.com. Shoppers with a request about their data should contact the store; we help the store answer it.
 
 Changing records from the app. From Pirkoo 0.17, the people in a company, and the Customers it allows, can change a connected store's orders, customers, coupons and products in the app, within the limits the company sets:
 
@@ -102,7 +102,7 @@ Changing records from the app. From Pirkoo 0.17, the people in a company, and th
 * Coupons: create, change or delete a coupon, including its code, discount type and amount, expiry, usage and spend limits, and product and category restrictions.
 * Products: change an existing simple or variable product, including its price, stock, descriptions, existing categories and tags, pictures chosen from the store's media library, attributes and existing variations. Creating or deleting a product or a variation, and creating new tags, are not offered. Pirkoo does not upload pictures to the store.
 
-Owners and Admins can make every change above, including creating a manual order or a coupon and recording a refund. Members edit existing orders and products and an existing coupon's expiry and usage limits. The Customers the company allows do the same on their stores and change an existing customer's contact details and addresses. Creating or deleting customers or products, adding variations and creating tags are not offered to anyone.
+Owners and Admins can make every change above, including creating a manual order or a coupon and recording a refund. Members edit existing orders (except billing and shipping details), products and an existing coupon's expiry and usage limits. The Customers the company allows do the same on their stores and change an existing customer's contact details and addresses. Creating or deleting customers or products, adding variations and creating tags are not offered to anyone.
 
 The change passes through our servers to the store's WordPress, where the plugin makes it with WooCommerce as if it were made in wp-admin. WooCommerce may email the shopper (for example about a new status, a note written to the shopper or a refund). The plugin adds a private note to the order with the email address of the person who made the change. The app records each change in the company's activity log, which its Owners and Admins can see.
 
