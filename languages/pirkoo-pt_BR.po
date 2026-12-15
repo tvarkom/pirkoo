@@ -90,3 +90,6 @@ msgstr "Copiado"
 
 msgid "Too many wrong codes. Get a new code from the store's admin."
 msgstr "Códigos errados demais. Obtenha um novo código no painel da loja."
+
+msgid "You can close this window now."
+msgstr "Você já pode fechar esta janela agora."

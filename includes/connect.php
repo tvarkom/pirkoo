@@ -282,6 +282,7 @@ function pirkoo_render_connect_page() {
 		echo '<p>' . esc_html__( 'Paste this one-time code into Pirkoo on the Add a store page to connect this store. It works once, within 10 minutes.', 'pirkoo' ) . '</p>';
 		echo '<p><input type="text" id="pirkoo-pair-code" value="' . esc_attr( $code ) . '" readonly style="font-size:28px;letter-spacing:4px;text-align:center;width:340px;max-width:100%;padding:10px;text-transform:uppercase;" aria-label="' . esc_attr__( 'Connection code', 'pirkoo' ) . '"></p>';
 		echo '<p><button type="button" class="button button-primary" id="pirkoo-pair-copy">' . esc_html__( 'Copy code', 'pirkoo' ) . '</button></p>';
+		echo '<p>' . esc_html__( 'You can close this window now.', 'pirkoo' ) . '</p>';
 		$copy   = wp_json_encode( __( 'Copy code', 'pirkoo' ) );
 		$copied = wp_json_encode( __( 'Copied', 'pirkoo' ) );
 		$script = '(function(){var c=document.getElementById("pirkoo-pair-code"),b=document.getElementById("pirkoo-pair-copy");if(!c||!b){return;}c.addEventListener("click",function(){c.select();});if(navigator.clipboard){b.addEventListener("click",function(){navigator.clipboard.writeText(c.value).then(function(){b.textContent=' . $copied . ';window.setTimeout(function(){b.textContent=' . $copy . ';},2000);});});}})();';
