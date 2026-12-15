@@ -127,6 +127,7 @@ class Pirkoo_Connect_Test extends Pirkoo_Test_Case {
 		}
 		$this->assertStringContainsString( 'Plugin active. You can now close this window.', $html );
 		$this->assertStringContainsString( 'Copy code', $html );
+		$this->assertStringContainsString( 'You can close this window now.', $html );
 		$this->assertMatchesRegularExpression( '/id="pirkoo-pair-code" value="([0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4})"/', $html );
 		preg_match( '/id="pirkoo-pair-code" value="([^"]+)"/', $html, $matches );
 		return $matches[1];
