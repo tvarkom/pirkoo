@@ -36,7 +36,7 @@ class Pirkoo_Connect_Test extends Pirkoo_Test_Case {
 		$this->assertSame( array( 'a' ), pirkoo_paid_service_row_meta( array( 'a' ), 'other/other.php' ), 'Other plugins keep their row.' );
 
 		$this->connect_store();
-		$this->assertSame( array( 'a' ), pirkoo_paid_service_row_meta( array( 'a' ), $file ), 'A connected store has no notice.' );
+		$this->assertSame( array( 'a' ), pirkoo_paid_service_row_meta( array( 'a' ), $file ), 'A connected shop has no notice.' );
 	}
 
 	public function test_plugins_screen_links() {
@@ -378,7 +378,7 @@ class Pirkoo_Connect_Test extends Pirkoo_Test_Case {
 		unload_textdomain( 'pirkoo', true );
 		pirkoo_load_textdomain();
 		$connect = __( 'Connect to Pirkoo', 'pirkoo' );
-		$notice  = __( 'This store is disconnected from Pirkoo. Its history stays in the app; connect it again from here at any time.', 'pirkoo' );
+		$notice  = __( 'This shop is disconnected from Pirkoo. Its history stays in the app; connect it again from here at any time.', 'pirkoo' );
 		remove_filter( 'pre_determine_locale', $portuguese );
 		unload_textdomain( 'pirkoo', true );
 

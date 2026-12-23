@@ -1,54 +1,54 @@
 TERMS OF USE
 Pirkoo
 
-The terms for using Pirkoo (the all-in-one WooCommerce management and analytics panel): the app at app.pirkoo.com, the free tools on pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
+The terms for using Pirkoo (the all-in-one WooCommerce management and analytics panel): the app at app.pirkoo.com, the free tools on pirkoo.com and the WooCommerce plugin that connects shops to it, by tvarkom.
 
-Last updated: 23 December 2026 (version 0.4.25). A removed store's records, backups and key are kept 90 days from 12 December 2026. The other deletions after a disconnected store's shoppers and after a paid plan ends apply from 1 January 2027.
+Last updated: 23 December 2026 (version 0.4.26). A removed shop's records, backups and key are kept 90 days from 12 December 2026. The other deletions after a disconnected shop's shoppers and after a paid plan ends apply from 1 January 2027.
 
 Who we are
 ----------
 
 Pirkoo is provided by MB TVARKOM SOFTWARE ("tvarkom", "we", "us"), a small partnership (mažoji bendrija) registered in Lithuania under company code 308171668, registered office Gedimino g. 22A-14, 44319 Kaunas, Lithuania. Contact and help: support@pirkoo.com; for privacy questions, privacy@pirkoo.com.
 
-By creating an account on app.pirkoo.com, by connecting a store with the Pirkoo plugin, or by using the free tools on pirkoo.com, you agree to these terms. If you use Pirkoo for a business, you confirm you may accept them on its behalf; the business is then the customer.
+By creating an account on app.pirkoo.com, by connecting a shop with the Pirkoo plugin, or by using the free tools on pirkoo.com, you agree to these terms. If you use Pirkoo for a business, you confirm you may accept them on its behalf; the business is then the customer.
 
 What Pirkoo does
 ----------------
 
-For the WooCommerce stores your company connects, Pirkoo:
+For the WooCommerce shops your company connects, Pirkoo:
 
-* scans them, when someone in the company asks and once a day, and shows a health score, the checks that cost points, the measurements, the store's profile and how the score changes over time;
+* scans them, when someone in the company asks and once a day, and shows a health score, the checks that cost points, the measurements, the shop's profile and how the score changes over time;
 
-* copies the store's orders and refunds of the last 12 months, and its customers, products and coupons from the beginning, when the store is first connected, then what changed, once a day, keeps them while the store stays connected, and shows them to the company's people; it shows the phone numbers, street lines, checkout notes, order notes and custom fields that the order and customer pages ask the store for without keeping them, except an order's address change, which keeps the addresses before and after in its history;
+* copies the shop's orders and refunds of the last 12 months, and its customers, products and coupons from the beginning, when the shop is first connected, then what changed, once a day, keeps them while the shop stays connected, and shows them to the company's people; it shows the phone numbers, street lines, checkout notes, order notes and custom fields that the order and customer pages ask the shop for without keeping them, except an order's address change, which keeps the addresses before and after in its history;
 
-* shows the store's WordPress version, plugins and themes with their updates, its PHP errors of the last 7 days and the known vulnerabilities of what is installed, and updates a plugin or a theme when an Owner or Admin asks for it; WordPress itself is updated in wp-admin;
+* shows the shop's WordPress version, plugins and themes with their updates, its PHP errors of the last 7 days and the known vulnerabilities of what is installed, and updates a plugin or a theme when an Owner or Admin asks for it; WordPress itself is updated in wp-admin;
 
-* checks every 5 minutes that the store answers and emails the company's Owners and Admins when it doesn't and when it's back, tests its home page's performance once a day, and looks for broken links once a week;
+* checks every 5 minutes that the shop answers and emails the company's Owners and Admins when it doesn't and when it's back, tests its home page's performance once a day, and looks for broken links once a week;
 
-* changes the content slots and the classic WordPress menus your company sets up for a store, when an Owner, an Admin or a Customer your company allows makes the change in the app;
+* changes the content slots and the classic WordPress menus your company sets up for a shop, when an Owner, an Admin or a Customer your company allows makes the change in the app;
 
-* from Pirkoo 0.12, changes a store's orders in the app when an Owner, an Admin, a Member or a Customer your company allows makes the change: status, notes and the items of an order not yet completed, and, for an Owner, an Admin or a Member, coupons, totals, payment and fulfillment; billing and shipping details only when an Owner, an Admin or a Customer your company allows makes the change, not a Member; not refunds. Products' stock changes when an Owner, an Admin, a Member or a Customer your company allows makes the change;
+* from Pirkoo 0.12, changes a shop's orders in the app when an Owner, an Admin, a Member or a Customer your company allows makes the change: status, notes and the items of an order not yet completed, and, for an Owner, an Admin or a Member, coupons, totals, payment and fulfillment; billing and shipping details only when an Owner, an Admin or a Customer your company allows makes the change, not a Member; not refunds. Products' stock changes when an Owner, an Admin, a Member or a Customer your company allows makes the change;
 
-* from Pirkoo 0.13, backs up a store's WordPress database every night, encrypted, keeps each backup 30 days while the store is connected and 90 days after it's disconnected, removed, its trial ends without a subscription, or its paid plan ends, and lets an Owner or Admin download it; a backup holds the store's database as it is, including the phone numbers, street lines, notes and custom fields the app doesn't otherwise keep; from Pirkoo 0.15, the backup also holds the site's files (wp-content, wp-config.php and .htaccess). From Pirkoo 0.14 an Owner or Admin can restore deleted orders, coupons and customers, the store's setup or its content from a backup, and from 0.15 the whole site. A backup is a copy taken at one moment: changes made after it aren't in it, and we can't promise that every backup completes. Restoring puts back what was in the backup and replaces what changed since; Pirkoo shows what will change and takes a new backup before restoring the whole site, but your company decides to restore and is responsible for checking the result;
+* from Pirkoo 0.13, backs up a shop's WordPress database every night, encrypted, keeps each backup 30 days while the shop is connected and 90 days after it's disconnected, removed, its trial ends without a subscription, or its paid plan ends, and lets an Owner or Admin download it; a backup holds the shop's database as it is, including the phone numbers, street lines, notes and custom fields the app doesn't otherwise keep; from Pirkoo 0.15, the backup also holds the site's files (wp-content, wp-config.php and .htaccess). From Pirkoo 0.14 an Owner or Admin can restore deleted orders, coupons and customers, the shop's setup or its content from a backup, and from 0.15 the whole site. A backup is a copy taken at one moment: changes made after it aren't in it, and we can't promise that every backup completes. Restoring puts back what was in the backup and replaces what changed since; Pirkoo shows what will change and takes a new backup before restoring the whole site, but your company decides to restore and is responsible for checking the result;
 
-* prepares a client report of each store, of the month before on the 1st of each month and of any other period an Owner or Admin chooses, and, when an Owner or Admin sends it, emails it to the store's Customers and the addresses your company adds, under your company's name. Your company is responsible for having the right to email the people it adds.
+* prepares a client report of each shop, of the month before on the 1st of each month and of any other period an Owner or Admin chooses, and, when an Owner or Admin sends it, emails it to the shop's Customers and the addresses your company adds, under your company's name. Your company is responsible for having the right to email the people it adds.
 
-Our scanner and monitors load your store's public pages like a visitor would. The plugin sends data it reads on your store's server, including the store's business context, a profile of one checkout page load and the records above. What is collected, why, who else processes it and how long it's kept is described in our Privacy Policy (https://pirkoo.com/privacy/, also shipped with the plugin), which is part of how the service works.
+Our scanner and monitors load your shop's public pages like a visitor would. The plugin sends data it reads on your shop's server, including the shop's business context, a profile of one checkout page load and the records above. What is collected, why, who else processes it and how long it's kept is described in our Privacy Policy (https://pirkoo.com/privacy/, also shipped with the plugin), which is part of how the service works.
 
-On your store, the plugin keeps its own settings, a small table of daily shop totals and short-lived working values, and for the checkout profile it uses a temporary cart that is never saved. It changes nothing else, except that it updates a plugin or a theme when an Owner or Admin of your company starts that update in the app (WordPress itself is updated in wp-admin), it changes a content slot or a classic menu, adding an uploaded image to the store's media library, when someone your company allows does so in the app, it changes an order or a product's stock when someone your company allows does so in the app, and it restores what an Owner or Admin chooses from a backup. WooCommerce handles those changes as if they were made in wp-admin, including the emails it sends shoppers and the stock it adjusts; your company is responsible for the changes its people make. Uninstalling the plugin removes what it kept, but not the images it added to the media library.
+On your shop, the plugin keeps its own settings, a small table of daily shop totals and short-lived working values, and for the checkout profile it uses a temporary cart that is never saved. It changes nothing else, except that it updates a plugin or a theme when an Owner or Admin of your company starts that update in the app (WordPress itself is updated in wp-admin), it changes a content slot or a classic menu, adding an uploaded image to the shop's media library, when someone your company allows does so in the app, it changes an order or a product's stock when someone your company allows does so in the app, and it restores what an Owner or Admin chooses from a backup. WooCommerce handles those changes as if they were made in wp-admin, including the emails it sends shoppers and the stock it adjusts; your company is responsible for the changes its people make. Uninstalling the plugin removes what it kept, but not the images it added to the media library.
 
-Results describe your store at the moment of each scan or check, and can vary with traffic, hosting and caching.
+Results describe your shop at the moment of each scan or check, and can vary with traffic, hosting and caching.
 
 Accounts and companies
 ----------------------
 
 * You log in with your email address; keep access to it private, because it's how you get in.
 
-* A company holds stores and has people with roles: Owners manage everything, including deleting the company; Admins manage stores and people (except Owners) and start updates; Members see the company's pages, run scans and change its stores' existing orders (except billing and shipping addresses) and stock; Viewers see the company's pages; Customers see only the stores the company gives them, including those stores' shoppers' data, and change nothing, except, on each store where the company allows it, its content slots and menus, its existing orders (status, notes, items and addresses) and its stock. The company's Owners are responsible for who they invite, the roles they give and the stores they give to Customers: Owners and Admins see all its stores' data, including the shoppers' data in the store records; Members and Viewers see the stores' orders, products and reports without what identifies the shoppers.
+* A company holds shops and has people with roles: Owners manage everything, including deleting the company; Admins manage shops and people (except Owners) and start updates; Members see the company's pages, run scans and change its shops' existing orders (except billing and shipping addresses) and stock; Viewers see the company's pages; Customers see only the shops the company gives them, including those shops' shoppers' data, and change nothing, except, on each shop where the company allows it, its content slots and menus, its existing orders (status, notes, items and addresses) and its stock. The company's Owners are responsible for who they invite, the roles they give and the shops they give to Customers: Owners and Admins see all its shops' data, including the shoppers' data in the shop records; Members and Viewers see the shops' orders, products and reports without what identifies the shoppers.
 
-* A store is connected to one company at a time. Connecting it to another company ends the first connection; the first company keeps what it had until then, but not the scans run while the store is connected to the other company, and what identifies the store's shoppers (names, email addresses, companies and the city, state, postcode and country fields kept; not phone numbers or street lines) is hidden from it at once and, from 1 January 2027, deleted 90 days later unless the store is connected to it again.
+* A shop is connected to one company at a time. Connecting it to another company ends the first connection; the first company keeps what it had until then, but not the scans run while the shop is connected to the other company, and what identifies the shop's shoppers (names, email addresses, companies and the city, state, postcode and country fields kept; not phone numbers or street lines) is hidden from it at once and, from 1 January 2027, deleted 90 days later unless the shop is connected to it again.
 
-* You may connect only stores you own or are authorized to manage, and you're responsible for having the right to send us the store's data described in the Privacy Policy. For the shoppers' data in the store records, the store is the data controller and we act on its behalf, as the Privacy Policy describes; ask privacy@pirkoo.com for a data processing agreement.
+* You may connect only shops you own or are authorized to manage, and you're responsible for having the right to send us the shop's data described in the Privacy Policy. For the shoppers' data in the shop records, the shop is the data controller and we act on its behalf, as the Privacy Policy describes; ask privacy@pirkoo.com for a data processing agreement.
 
 Your own domain and brand
 -------------------------
@@ -67,9 +67,9 @@ If your company uses its own domain:
 Price and access
 ----------------
 
-* Pirkoo is a paid service for businesses. A person can use one free trial of 14 days, on one of their companies, with no card needed and without leaving Pirkoo: the trial starts when the plan is chosen in the app. During the trial the company can use everything the chosen plan includes, up to that plan's store limit, except white label, its own domain and brand, which come only with an active paid Growth, Business or custom plan. A company without a paid plan or a free trial can't hold stores.
+* Pirkoo is a paid service for businesses. A person can use one free trial of 14 days, on one of their companies, with no card needed and without leaving Pirkoo: the trial starts when the plan is chosen in the app. During the trial the company can use everything the chosen plan includes, up to that plan's shop limit, except white label, its own domain and brand, which come only with an active paid Growth, Business or custom plan. A company without a paid plan or a free trial can't hold shops.
 
-* To use Pirkoo after the trial, or without one, a company buys a paid plan, per company, paid monthly or yearly. The plans, their store limits, what each includes and their prices (VAT included where it applies) are shown on the Billing page in the app; for more stores than the largest plan allows, write to contact@pirkoo.com for a custom plan. A company's Owners buy and manage its plan on the Billing page; the payment page shows the total, VAT included, before you pay.
+* To use Pirkoo after the trial, or without one, a company buys a paid plan, per company, paid monthly or yearly. The plans, their shop limits, what each includes and their prices (VAT included where it applies) are shown on the Billing page in the app; for more shops than the largest plan allows, write to contact@pirkoo.com for a custom plan. A company's Owners buy and manage its plan on the Billing page; the payment page shows the total, VAT included, before you pay.
 
 * Plans are sold only to businesses, for use in their trade or profession, not to consumers. By buying a plan you confirm you're buying it for a business.
 
@@ -79,36 +79,36 @@ Price and access
 
 * A company whose plan started before 29 November 2026 keeps the money-back guarantee of version 0.4.6 of these terms.
 
-* If a payment fails, it's tried again for a few days and the plan stays active meanwhile. When a plan ends (cancelled or unpaid), the company can't hold stores until it buys a plan again, and its account is locked: only its Owner can open it, and only the Billing page, to choose a plan and subscribe; its stores are paused. If no plan is bought within 90 days of the end of a paid plan, its stores and their data are deleted; its Owners get an email at least 7 days before.
+* If a payment fails, it's tried again for a few days and the plan stays active meanwhile. When a plan ends (cancelled or unpaid), the company can't hold shops until it buys a plan again, and its account is locked: only its Owner can open it, and only the Billing page, to choose a plan and subscribe; its shops are paused. If no plan is bought within 90 days of the end of a paid plan, its shops and their data are deleted; its Owners get an email at least 7 days before.
 
-* If a free trial ends without a subscription, the account is locked in the same way: only its Owner can open it, to choose a plan and subscribe, and its stores are paused. If no plan is bought within 90 days of the end of the trial, its stores and their data are deleted. The company, its people and any billing details stay, so it can buy a plan and connect stores again. Its Owners get an email at least 7 days before.
+* If a free trial ends without a subscription, the account is locked in the same way: only its Owner can open it, to choose a plan and subscribe, and its shops are paused. If no plan is bought within 90 days of the end of the trial, its shops and their data are deleted. The company, its people and any billing details stay, so it can buy a plan and connect shops again. Its Owners get an email at least 7 days before.
 
-* A company that holds more stores than its plan allows is paused: its pages and history stay available, but for its stores no scans run, the daily copies and the uptime, performance and broken-link checks stop, updates can't be started from the app, and no stores can be added, until it removes stores or buys a larger plan. Nothing is deleted because of it; the retention periods in the Privacy Policy keep running.
+* A company that holds more shops than its plan allows is paused: its pages and history stay available, but for its shops no scans run, the daily copies and the uptime, performance and broken-link checks stop, updates can't be started from the app, and no shops can be added, until it removes shops or buys a larger plan. Nothing is deleted because of it; the retention periods in the Privacy Policy keep running.
 
 * We may change the prices. We'll tell each company's Owners by email at least 30 days before; the new price applies from the first renewal after that, and you can cancel before it does.
 
 Limits and acceptable use
 -------------------------
 
-* A store can't be scanned while a scan of it is running, nor within 10 minutes after one finishes, and at most 30 times a day. A person can send at most 5 invitations a day, and a company 30.
+* A shop can't be scanned while a scan of it is running, nor within 10 minutes after one finishes, and at most 30 times a day. A person can send at most 5 invitations a day, and a company 30.
 
-* Don't use Pirkoo to scan or monitor stores you don't control, to get around its limits (for example with several accounts or companies for the same stores), to overload our systems or other websites, or to resell Pirkoo without our written agreement.
+* Don't use Pirkoo to scan or monitor shops you don't control, to get around its limits (for example with several accounts or companies for the same shops), to overload our systems or other websites, or to resell Pirkoo without our written agreement.
 
 An agency on a Growth or Business plan may offer Pirkoo under its own brand as part of the services it already provides to its clients. That is not resale under this paragraph and needs no separate written agreement.
 
 Free tools on pirkoo.com
 ------------------------
 
-pirkoo.com offers free tools that need no account, such as the store-down alert that emails you when a store you add stops answering. By using them you agree to these terms for that use. They are a best-effort courtesy: checks run every 5 minutes, alerts can be late or missed and they don't replace your own monitoring. Add only stores you own or are authorized to manage, don't use the tools to overload our systems or other websites or to get around their limits, and stop an alert with the link in any of its emails; we may end an alert that breaks these terms. The Privacy Policy describes the data they handle.
+pirkoo.com offers free tools that need no account, such as the shop-down alert that emails you when a shop you add stops answering. By using them you agree to these terms for that use. They are a best-effort courtesy: checks run every 5 minutes, alerts can be late or missed and they don't replace your own monitoring. Add only shops you own or are authorized to manage, don't use the tools to overload our systems or other websites or to get around their limits, and stop an alert with the link in any of its emails; we may end an alert that breaks these terms. The Privacy Policy describes the data they handle.
 
 Results and updates
 -------------------
 
 Results are information to help you decide what to improve. They aren't a guarantee of any result, and you decide which changes to make. The fixes and plugins Pirkoo suggests are suggestions, not instructions.
 
-An update of a plugin or a theme you start from the app runs on your store the way WordPress's own Dashboard → Updates does, and can break a store just as that can. WordPress itself is updated in wp-admin. Back up your store before updating or making changes, and test them on a staging copy where possible.
+An update of a plugin or a theme you start from the app runs on your shop the way WordPress's own Dashboard → Updates does, and can break a shop just as that can. WordPress itself is updated in wp-admin. Back up your shop before updating or making changes, and test them on a staging copy where possible.
 
-Content changes made in the app go live on the store at once. Your company is responsible for what its people, including its Customers, publish through Pirkoo, and for having the right to use the images and texts they upload. Pirkoo changes only the slots and menus your company set up.
+Content changes made in the app go live on the shop at once. Your company is responsible for what its people, including its Customers, publish through Pirkoo, and for having the right to use the images and texts they upload. Pirkoo changes only the slots and menus your company set up.
 
 Availability and changes
 ------------------------
@@ -120,9 +120,9 @@ We may change or discontinue features. If we discontinue Pirkoo, we'll tell the 
 Suspension and ending
 ---------------------
 
-* You can stop using Pirkoo at any time: disconnect or remove your stores, delete the company (Owners) or delete your account. Deleting a company deletes its data, as the next section describes.
+* You can stop using Pirkoo at any time: disconnect or remove your shops, delete the company (Owners) or delete your account. Deleting a company deletes its data, as the next section describes.
 
-* If a company, a store or an account breaks these terms, we may suspend scans, the store or the account, or end access. We'll tell the company's Owners by email what we did and why, before or as soon as we do it, unless the law or the security of the service prevents it; they can answer at support@pirkoo.com, and we'll look at it again.
+* If a company, a shop or an account breaks these terms, we may suspend scans, the shop or the account, or end access. We'll tell the company's Owners by email what we did and why, before or as soon as we do it, unless the law or the security of the service prevents it; they can answer at support@pirkoo.com, and we'll look at it again.
 
 * For a reason other than a breach, we'll give the company's Owners at least 30 days' notice before ending its access.
 
@@ -131,13 +131,13 @@ Your data when access is paused or a company ends
 
 How we handle personal data is described in our Privacy Policy (https://pirkoo.com/privacy/). In short:
 
-* A company that holds more stores than its plan allows keeps its pages and history; nothing is deleted for that reason. A company whose trial ends without a subscription or whose paid plan ends is locked and its stores are paused; its stores and data are deleted 90 days after the trial or paid plan ended. A store's records and backups stay while it is connected; scan results are kept 12 months after each scan.
+* A company that holds more shops than its plan allows keeps its pages and history; nothing is deleted for that reason. A company whose trial ends without a subscription or whose paid plan ends is locked and its shops are paused; its shops and data are deleted 90 days after the trial or paid plan ended. A shop's records and backups stay while it is connected; scan results are kept 12 months after each scan.
 
-* A disconnected store's shoppers (names, email addresses, companies and the city, state, postcode and country fields Pirkoo keeps; not their phone numbers or street lines) are hidden from everyone in the company at once, and from 1 January 2027 deleted 90 days after the disconnection unless the store is connected to the company again; its other records and history stay, except an order's address change, which is removed with the shopper's data.
+* A disconnected shop's shoppers (names, email addresses, companies and the city, state, postcode and country fields Pirkoo keeps; not their phone numbers or street lines) are hidden from everyone in the company at once, and from 1 January 2027 deleted 90 days after the disconnection unless the shop is connected to the company again; its other records and history stay, except an order's address change, which is removed with the shopper's data.
 
-* Removing a store takes it out of the company at once; for 90 days from its disconnection we keep its records, backup key and backups, and its Owners are emailed at least 7 days before we delete them, unless the store is connected again. Deleting the company deletes its stores and their records and keys at once; their backup objects are removed by retention, like a removed store's. What was deleted can remain in our database snapshots for up to 5 days and in our off-site backup for up to 7 days.
+* Removing a shop takes it out of the company at once; for 90 days from its disconnection we keep its records, backup key and backups, and its Owners are emailed at least 7 days before we delete them, unless the shop is connected again. Deleting the company deletes its shops and their records and keys at once; their backup objects are removed by retention, like a removed shop's. What was deleted can remain in our database snapshots for up to 5 days and in our off-site backup for up to 7 days.
 
-* The app lets you download orders, refunds, customers, products, coupons and reports as CSV files. It has no full-store archive export: before deleting a store or a company, ask privacy@pirkoo.com if you need a copy of your data; your rights under data protection law are in the Privacy Policy. Your store's own data stays on your store: Pirkoo holds a copy, never the original.
+* The app lets you download orders, refunds, customers, products, coupons and reports as CSV files. It has no full-shop archive export: before deleting a shop or a company, ask privacy@pirkoo.com if you need a copy of your data; your rights under data protection law are in the Privacy Policy. Your shop's own data stays on your shop: Pirkoo holds a copy, never the original.
 
 Liability
 ---------

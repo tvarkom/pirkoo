@@ -288,7 +288,7 @@ function pirkoo_cannot_write( $skin, $context ) {
 	}
 	return new WP_Error(
 		'pirkoo_files_not_writable',
-		'WordPress can\'t write to its own files on this server (it would ask for FTP details), so it can\'t do this from Pirkoo. Ask the host to let the web server write to the WordPress folder, or do it from the store\'s admin.',
+		'WordPress can\'t write to its own files on this server (it would ask for FTP details), so it can\'t do this from Pirkoo. Ask the host to let the web server write to the WordPress folder, or do it from the shop\'s admin.',
 		array( 'status' => 409 )
 	);
 }

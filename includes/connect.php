@@ -178,7 +178,7 @@ function pirkoo_allowed_redirect_hosts( $hosts ) {
  */
 function pirkoo_handle_connect() {
 	if ( ! current_user_can( 'manage_woocommerce' ) ) {
-		wp_die( esc_html__( 'Sorry, you are not allowed to connect this store.', 'pirkoo' ), 403 );
+		wp_die( esc_html__( 'Sorry, you are not allowed to connect this shop.', 'pirkoo' ), 403 );
 	}
 	check_admin_referer( 'pirkoo_connect' );
 	$code = pirkoo_random_token();
@@ -251,7 +251,7 @@ function pirkoo_connect_page_title() {
  */
 function pirkoo_render_connect_page() {
 	if ( ! current_user_can( 'activate_plugins' ) ) {
-		wp_die( esc_html__( 'Sorry, you are not allowed to connect this store.', 'pirkoo' ), 403 );
+		wp_die( esc_html__( 'Sorry, you are not allowed to connect this shop.', 'pirkoo' ), 403 );
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only carried to the form; the button's post is checked.
 	$setup = isset( $_GET['setup'] ) ? pirkoo_setup_token( sanitize_text_field( wp_unslash( $_GET['setup'] ) ) ) : '';
@@ -261,12 +261,12 @@ function pirkoo_render_connect_page() {
 	$host = (string) wp_parse_url( pirkoo_store_origin(), PHP_URL_HOST );
 	echo '<div class="wrap"><h1>' . esc_html__( 'Connect to Pirkoo', 'pirkoo' ) . '</h1>';
 	if ( pirkoo_is_connected() ) {
-		echo '<p>' . esc_html__( 'This store is already connected to Pirkoo.', 'pirkoo' ) . '</p>';
+		echo '<p>' . esc_html__( 'This shop is already connected to Pirkoo.', 'pirkoo' ) . '</p>';
 		echo '<p><a class="button" href="' . esc_url( pirkoo_app_link() ) . '">' . esc_html__( 'Open Pirkoo', 'pirkoo' ) . '</a></p></div>';
 		return;
 	}
 	if ( ! current_user_can( 'manage_woocommerce' ) ) {
-		echo '<p>' . esc_html__( 'Connecting a store needs a user who can manage WooCommerce.', 'pirkoo' ) . '</p></div>';
+		echo '<p>' . esc_html__( 'Connecting a shop needs a user who can manage WooCommerce.', 'pirkoo' ) . '</p></div>';
 		return;
 	}
 	if ( '1' === $pair ) {
@@ -279,7 +279,7 @@ function pirkoo_render_connect_page() {
 			)
 		);
 		echo '<p><strong>' . esc_html__( 'Plugin active. You can now close this window.', 'pirkoo' ) . '</strong></p>';
-		echo '<p>' . esc_html__( 'Paste this one-time code into Pirkoo on the Add a store page to connect this store. It works once, within 10 minutes.', 'pirkoo' ) . '</p>';
+		echo '<p>' . esc_html__( 'Paste this one-time code into Pirkoo on the Add a shop page to connect this shop. It works once, within 10 minutes.', 'pirkoo' ) . '</p>';
 		echo '<p><input type="text" id="pirkoo-pair-code" value="' . esc_attr( $code ) . '" readonly style="font-size:28px;letter-spacing:4px;text-align:center;width:340px;max-width:100%;padding:10px;text-transform:uppercase;" aria-label="' . esc_attr__( 'Connection code', 'pirkoo' ) . '"></p>';
 		echo '<p><button type="button" class="button button-primary" id="pirkoo-pair-copy">' . esc_html__( 'Copy code', 'pirkoo' ) . '</button></p>';
 		echo '<p>' . esc_html__( 'You can close this window now.', 'pirkoo' ) . '</p>';
@@ -314,7 +314,7 @@ function pirkoo_render_connect_page() {
  */
 function pirkoo_handle_disconnect() {
 	if ( ! current_user_can( 'manage_woocommerce' ) ) {
-		wp_die( esc_html__( 'Sorry, you are not allowed to disconnect this store.', 'pirkoo' ), 403 );
+		wp_die( esc_html__( 'Sorry, you are not allowed to disconnect this shop.', 'pirkoo' ), 403 );
 	}
 	check_admin_referer( 'pirkoo_disconnect' );
 	$secret = pirkoo_settings()['secret'];
@@ -369,11 +369,11 @@ function pirkoo_admin_notices() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses a fixed notice to show.
 	$which = sanitize_key( wp_unslash( $_GET['pirkoo'] ) );
 	if ( 'disconnected' === $which ) {
-		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'This store is disconnected from Pirkoo. Its history stays in the app; connect it again from here at any time.', 'pirkoo' ) . '</p></div>';
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'This shop is disconnected from Pirkoo. Its history stays in the app; connect it again from here at any time.', 'pirkoo' ) . '</p></div>';
 	} elseif ( 'relay_expired' === $which ) {
 		echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'That connection link has expired. Click Connect to Pirkoo again.', 'pirkoo' ) . '</p></div>';
 	} elseif ( 'relay_failed' === $which ) {
-		echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'This store could not reach app.pirkoo.com to finish the connection. Check that its server can make outgoing HTTPS requests, then click Connect to Pirkoo again.', 'pirkoo' ) . '</p></div>';
+		echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'This shop could not reach app.pirkoo.com to finish the connection. Check that its server can make outgoing HTTPS requests, then click Connect to Pirkoo again.', 'pirkoo' ) . '</p></div>';
 	}
 }
 
@@ -501,7 +501,7 @@ function pirkoo_rest_connect( WP_REST_Request $request ) {
 					'code_attempts' => 0,
 				)
 			);
-			return new WP_Error( 'pirkoo_too_many_attempts', 'Too many wrong codes. Get a new code from the store\'s admin.', array( 'status' => 429 ) );
+			return new WP_Error( 'pirkoo_too_many_attempts', 'Too many wrong codes. Get a new code from the shop\'s admin.', array( 'status' => 429 ) );
 		}
 		pirkoo_update_settings( array( 'code_attempts' => $attempts ) );
 		return new WP_Error( 'pirkoo_invalid_code', 'Unknown, used or expired connection code.', array( 'status' => 403 ) );
@@ -531,7 +531,7 @@ function pirkoo_rest_connect( WP_REST_Request $request ) {
 function pirkoo_rest_signed( WP_REST_Request $request ) {
 	$secret = pirkoo_settings()['secret'];
 	if ( '' === $secret ) {
-		return new WP_Error( 'pirkoo_not_connected', 'This store is not connected to Pirkoo.', array( 'status' => 401 ) );
+		return new WP_Error( 'pirkoo_not_connected', 'This shop is not connected to Pirkoo.', array( 'status' => 401 ) );
 	}
 	$time      = $request->get_header( 'x_pirkoo_timestamp' );
 	$signature = $request->get_header( 'x_pirkoo_signature' );
@@ -755,7 +755,7 @@ function pirkoo_privacy_policy_content() {
 	if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
 		return;
 	}
-	$content  = '<p>' . esc_html__( 'This site uses the Pirkoo plugin (the all-in-one WooCommerce management and analytics panel), by tvarkom (MB TVARKOM SOFTWARE, Lithuania). After an administrator connects the store to Pirkoo, each time Pirkoo scans the store (once a day, and when the store\'s team asks) its address, its cart and checkout page addresses and the site\'s admin email are sent to tvarkom, with aggregate store data, such as software versions, database sizes, background task counts, order counts, the 30-day gross sales and average order value, new and returning customer counts, daily shop activity totals and order source counts, a profile of one checkout page load, the store\'s name, timezone and date format, and the titles of its payment and shipping methods. From Pirkoo 0.4, the store\'s orders and refunds of the last 12 months, and its customers, products and coupons from the store\'s beginning, are also sent, once a day, so the store\'s team can see them at app.pirkoo.com. The shoppers\' phone numbers, street lines, checkout notes, order notes and custom fields are not kept: they are read from the store when an order or customer page opens, except an order\'s address change, which is kept in the order\'s change history. tvarkom processes them on this site\'s behalf and keeps the records while the store is connected. IP addresses, browser details and payment details are not sent. tvarkom keeps each scan\'s results and analysis linked to the store and shows them to the store\'s team at app.pirkoo.com.', 'pirkoo' ) . '</p>';
+	$content  = '<p>' . esc_html__( 'This site uses the Pirkoo plugin (the all-in-one WooCommerce management and analytics panel), by tvarkom (MB TVARKOM SOFTWARE, Lithuania). After an administrator connects the shop to Pirkoo, each time Pirkoo scans the shop (once a day, and when the shop\'s team asks) its address, its cart and checkout page addresses and the site\'s admin email are sent to tvarkom, with aggregate shop data, such as software versions, database sizes, background task counts, order counts, the 30-day gross sales and average order value, new and returning customer counts, daily shop activity totals and order source counts, a profile of one checkout page load, the shop\'s name, timezone and date format, and the titles of its payment and shipping methods. From Pirkoo 0.4, the shop\'s orders and refunds of the last 12 months, and its customers, products and coupons from the shop\'s beginning, are also sent, once a day, so the shop\'s team can see them at app.pirkoo.com. The shoppers\' phone numbers, street lines, checkout notes, order notes and custom fields are not kept: they are read from the shop when an order or customer page opens, except an order\'s address change, which is kept in the order\'s change history. tvarkom processes them on this site\'s behalf and keeps the records while the shop is connected. IP addresses, browser details and payment details are not sent. tvarkom keeps each scan\'s results and analysis linked to the shop and shows them to the shop\'s team at app.pirkoo.com.', 'pirkoo' ) . '</p>';
 	$content .= '<p><a href="' . esc_url( 'https://pirkoo.com/privacy/' ) . '">' . esc_html__( 'Pirkoo Privacy Policy', 'pirkoo' ) . '</a></p>';
 	wp_add_privacy_policy_content( 'Pirkoo', wp_kses_post( $content ) );
 }

@@ -35,7 +35,7 @@ define( 'DB_COLLATE', '' );
 
 define( 'WP_TESTS_DOMAIN', 'example.org' );
 define( 'WP_TESTS_EMAIL', 'admin@example.org' );
-define( 'WP_TESTS_TITLE', 'Test Store' );
+define( 'WP_TESTS_TITLE', 'Test Shop' );
 define( 'WP_PHP_BINARY', 'php' );
 define( 'WPLANG', '' );
 define( 'WP_DEBUG', true );

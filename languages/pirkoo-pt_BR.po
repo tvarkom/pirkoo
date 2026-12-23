@@ -32,35 +32,35 @@ msgstr "Abrir o painel"
 msgid "Connect to Pirkoo"
 msgstr "Conectar ao Pirkoo"
 
-msgid "Sorry, you are not allowed to connect this store."
+msgid "Sorry, you are not allowed to connect this shop."
 msgstr "Você não tem permissão para conectar esta loja."
 
-msgid "Sorry, you are not allowed to disconnect this store."
+msgid "Sorry, you are not allowed to disconnect this shop."
 msgstr "Você não tem permissão para desconectar esta loja."
 
-msgid "This store is disconnected from Pirkoo. Its history stays in the app; connect it again from here at any time."
+msgid "This shop is disconnected from Pirkoo. Its history stays in the app; connect it again from here at any time."
 msgstr "Esta loja está desconectada do Pirkoo. O histórico dela continua no app; conecte-a de novo por aqui quando quiser."
 
-msgid "This site uses the Pirkoo plugin (the all-in-one WooCommerce management and analytics panel), by tvarkom (MB TVARKOM SOFTWARE, Lithuania). After an administrator connects the store to Pirkoo, each time Pirkoo scans the store (once a day, and when the store's team asks) its address, its cart and checkout page addresses and the site's admin email are sent to tvarkom, with aggregate store data, such as software versions, database sizes, background task counts, order counts, the 30-day gross sales and average order value, new and returning customer counts, daily shop activity totals and order source counts, a profile of one checkout page load, the store's name, timezone and date format, and the titles of its payment and shipping methods. From Pirkoo 0.4, the store's orders of the last 12 months (with the customer's billing and shipping names, email, phone, company and addresses, the order's notes, the note written at checkout and the order's custom fields), its registered customers, products and coupons are also sent, once a day, so the store's team can see them at app.pirkoo.com; tvarkom processes them on this site's behalf and keeps orders for 12 months. IP addresses, browser details and payment details are not sent. tvarkom keeps each scan's results and analysis linked to the store and shows them to the store's team at app.pirkoo.com."
+msgid "This site uses the Pirkoo plugin (the all-in-one WooCommerce management and analytics panel), by tvarkom (MB TVARKOM SOFTWARE, Lithuania). After an administrator connects the shop to Pirkoo, each time Pirkoo scans the shop (once a day, and when the shop's team asks) its address, its cart and checkout page addresses and the site's admin email are sent to tvarkom, with aggregate shop data, such as software versions, database sizes, background task counts, order counts, the 30-day gross sales and average order value, new and returning customer counts, daily shop activity totals and order source counts, a profile of one checkout page load, the shop's name, timezone and date format, and the titles of its payment and shipping methods. From Pirkoo 0.4, the shop's orders of the last 12 months (with the customer's billing and shipping names, email, phone, company and addresses, the order's notes, the note written at checkout and the order's custom fields), its registered customers, products and coupons are also sent, once a day, so the shop's team can see them at app.pirkoo.com; tvarkom processes them on this site's behalf and keeps orders for 12 months. IP addresses, browser details and payment details are not sent. tvarkom keeps each scan's results and analysis linked to the shop and shows them to the shop's team at app.pirkoo.com."
 msgstr "Este site usa o plugin Pirkoo (o painel tudo-em-um de gestão e analytics do WooCommerce), da tvarkom (MB TVARKOM SOFTWARE, Lituânia). Depois que um administrador conecta a loja ao Pirkoo, a cada análise da loja feita pelo Pirkoo (uma vez por dia, e quando a equipe da loja pede) o endereço dela, os endereços das páginas de carrinho e de checkout e o email de administração do site são enviados à tvarkom, com dados agregados da loja, como versões de software, tamanhos do banco de dados, contagens de tarefas em segundo plano, contagens de pedidos, as vendas brutas e o valor médio do pedido dos últimos 30 dias, contagens de clientes novos e recorrentes, totais diários de atividade da loja e contagens de origem dos pedidos, um perfil de um carregamento da página de checkout, o nome, o fuso horário e o formato de data da loja, e os títulos de suas formas de pagamento e de entrega. A partir do Pirkoo 0.4, os pedidos e reembolsos da loja dos últimos 12 meses, e seus clientes, produtos e cupons desde o início da loja, também são enviados, uma vez por dia, para que a equipe da loja possa vê-los em app.pirkoo.com. Os telefones, as linhas de endereço, as observações do checkout, as notas do pedido e os campos personalizados dos compradores não são guardados: eles são lidos da loja quando uma página de pedido ou de cliente abre, exceto uma alteração de endereço de um pedido, que fica no histórico de alterações do pedido. A tvarkom os trata em nome deste site e guarda os registros enquanto a loja estiver conectada. Endereços IP, dados do navegador e dados de pagamento não são enviados. A tvarkom guarda os resultados e a análise de cada verificação vinculados à loja e os mostra à equipe da loja em app.pirkoo.com."
 
 msgid "Pirkoo Privacy Policy"
 msgstr "Política de Privacidade do Pirkoo"
 
-msgid "Manage, monitor and report on all your WooCommerce stores from one panel, with your team."
+msgid "Manage, monitor and report on all your WooCommerce shops from one panel, with your team."
 msgstr "Gerencie, monitore e acompanhe os relatórios de todas as suas lojas WooCommerce em um só painel, com a sua equipe."
 
 msgid "That connection link has expired. Click Connect to Pirkoo again."
 msgstr "Esse link de conexão expirou. Clique de novo em Conectar ao Pirkoo."
 
-msgid "This store could not reach app.pirkoo.com to finish the connection. Check that its server can make outgoing HTTPS requests, then click Connect to Pirkoo again."
+msgid "This shop could not reach app.pirkoo.com to finish the connection. Check that its server can make outgoing HTTPS requests, then click Connect to Pirkoo again."
 msgstr "Esta loja não conseguiu acessar app.pirkoo.com para concluir a conexão. Confira se o servidor dela pode fazer requisições HTTPS de saída e clique de novo em Conectar ao Pirkoo."
 
 
-msgid "This store is already connected to Pirkoo."
+msgid "This shop is already connected to Pirkoo."
 msgstr "Esta loja já está conectada ao Pirkoo."
 
-msgid "Connecting a store needs a user who can manage WooCommerce."
+msgid "Connecting a shop needs a user who can manage WooCommerce."
 msgstr "Conectar uma loja exige um usuário que possa gerenciar o WooCommerce."
 
 #. translators: 1: the store's name, 2: its web address (host).
@@ -76,7 +76,7 @@ msgstr "Comece seu teste grátis"
 msgid "Plugin active. You can now close this window."
 msgstr "Plugin ativo. Você já pode fechar esta janela."
 
-msgid "Paste this one-time code into Pirkoo on the Add a store page to connect this store. It works once, within 10 minutes."
+msgid "Paste this one-time code into Pirkoo on the Add a shop page to connect this shop. It works once, within 10 minutes."
 msgstr "Cole este código de uso único no Pirkoo, na página Adicionar loja, para conectar esta loja. Ele funciona uma vez, por 10 minutos."
 
 msgid "Connection code"
@@ -88,7 +88,7 @@ msgstr "Copiar código"
 msgid "Copied"
 msgstr "Copiado"
 
-msgid "Too many wrong codes. Get a new code from the store's admin."
+msgid "Too many wrong codes. Get a new code from the shop's admin."
 msgstr "Códigos errados demais. Obtenha um novo código no painel da loja."
 
 msgid "You can close this window now."

@@ -144,7 +144,7 @@ function pirkoo_product_conflict( WC_Product $product, array $params ) {
 function pirkoo_product_changed( WC_Product $product ) {
 	return new WP_Error(
 		'pirkoo_changed',
-		'The product changed in the store since it was loaded.',
+		'The product changed in the shop since it was loaded.',
 		array(
 			'status'  => 409,
 			'product' => pirkoo_product_record( $product ),
@@ -841,7 +841,7 @@ function pirkoo_product_attributes( $value ) {
 					$term = get_term_by( 'name', $option, $name );
 				}
 				if ( ! $term instanceof WP_Term ) {
-					return new WP_Error( 'pirkoo_unknown_attribute_value', 'The store has no such value for an attribute.', array( 'status' => 400 ) );
+					return new WP_Error( 'pirkoo_unknown_attribute_value', 'The shop has no such value for an attribute.', array( 'status' => 400 ) );
 				}
 				if ( ! in_array( (int) $term->term_id, $term_ids, true ) ) {
 					$term_ids[] = (int) $term->term_id;
@@ -862,7 +862,7 @@ function pirkoo_product_attributes( $value ) {
 			continue;
 		}
 		if ( 0 === strpos( $name, 'pa_' ) ) {
-			return new WP_Error( 'pirkoo_unknown_attribute', 'The store has no such global attribute.', array( 'status' => 400 ) );
+			return new WP_Error( 'pirkoo_unknown_attribute', 'The shop has no such global attribute.', array( 'status' => 400 ) );
 		}
 		$values = array();
 		foreach ( $options as $option ) {
@@ -1098,5 +1098,5 @@ function pirkoo_product_variation_key( array $attributes ) {
  * @return WP_Error
  */
 function pirkoo_product_invalid( $field ) {
-	return new WP_Error( 'pirkoo_invalid_' . $field, 'The product has a field the store cannot take.', array( 'status' => 400 ) );
+	return new WP_Error( 'pirkoo_invalid_' . $field, 'The product has a field the shop cannot take.', array( 'status' => 400 ) );
 }

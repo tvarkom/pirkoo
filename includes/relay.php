@@ -138,7 +138,7 @@ function pirkoo_relay_front() {
  */
 function pirkoo_handle_relay() {
 	if ( ! current_user_can( 'manage_woocommerce' ) ) {
-		wp_die( esc_html__( 'Sorry, you are not allowed to connect this store.', 'pirkoo' ), 403 );
+		wp_die( esc_html__( 'Sorry, you are not allowed to connect this shop.', 'pirkoo' ), 403 );
 	}
 	// No WordPress nonce: the link comes from app.pirkoo.com. The state is the hash of the one-time
 	// code this plugin made minutes ago when the administrator clicked Connect to Pirkoo.
@@ -269,7 +269,7 @@ function pirkoo_relay_run( array $task ) {
 			'status' => 500,
 			'body'   => array(
 				'code'    => 'pirkoo_task_failed',
-				'message' => 'The request failed on the store.',
+				'message' => 'The request failed on the shop.',
 			),
 		);
 	}

@@ -217,7 +217,7 @@ function pirkoo_slot_create( array $slots, $name, array $params ) {
 		return new WP_Error( 'pirkoo_slot_exists', 'A slot with this name exists.', array( 'status' => 409 ) );
 	}
 	if ( count( $slots ) >= PIRKOO_SLOT_MAX_SLOTS ) {
-		return new WP_Error( 'pirkoo_too_many_slots', 'This store has the most slots it can hold.', array( 'status' => 409 ) );
+		return new WP_Error( 'pirkoo_too_many_slots', 'This shop has the most slots it can hold.', array( 'status' => 409 ) );
 	}
 	$slots[ $name ] = array(
 		'label'      => pirkoo_slot_label( $params, $name ),
@@ -359,7 +359,7 @@ function pirkoo_slot_add_image( $slot, $data, $filename ) {
 
 	$tmp = wp_tempnam( 'pirkoo-slot' );
 	if ( ! $tmp || false === file_put_contents( $tmp, $bytes ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- a temporary file for media_handle_sideload.
-		return new WP_Error( 'pirkoo_image_failed', 'The image couldn\'t be saved on the store.', array( 'status' => 500 ) );
+		return new WP_Error( 'pirkoo_image_failed', 'The image couldn\'t be saved on the shop.', array( 'status' => 500 ) );
 	}
 	$types = pirkoo_slot_image_types();
 	$mime  = wp_get_image_mime( $tmp );

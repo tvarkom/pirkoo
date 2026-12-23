@@ -183,7 +183,7 @@ function pirkoo_coupon_conflict( WC_Coupon $coupon, array $params ) {
 	}
 	return new WP_Error(
 		'pirkoo_changed',
-		'The coupon changed in the store since it was loaded.',
+		'The coupon changed in the shop since it was loaded.',
 		array(
 			'status' => 409,
 			'coupon' => pirkoo_sync_coupon( $coupon ),

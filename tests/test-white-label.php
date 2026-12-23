@@ -23,7 +23,7 @@ class Pirkoo_White_Label_Test extends Pirkoo_Test_Case {
 			plugin_basename( PIRKOO_FILE ) => array(
 				'Name'        => 'Pirkoo',
 				'Title'       => 'Pirkoo',
-				'Description' => 'Manage, monitor and report on all your WooCommerce stores from one dashboard, with your team.',
+				'Description' => 'Manage, monitor and report on all your WooCommerce shops from one dashboard, with your team.',
 				'Author'      => 'tvarkom',
 				'AuthorName'  => 'tvarkom',
 				'AuthorURI'   => 'https://tvarkom.com',

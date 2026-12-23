@@ -81,7 +81,7 @@ function pirkoo_customer_conflict( WC_Customer $customer, array $params ) {
 	}
 	return new WP_Error(
 		'pirkoo_changed',
-		'The customer changed in the store since it was loaded.',
+		'The customer changed in the shop since it was loaded.',
 		array(
 			'status'   => 409,
 			'customer' => pirkoo_sync_customer( $customer ),

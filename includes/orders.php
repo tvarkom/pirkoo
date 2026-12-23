@@ -102,7 +102,7 @@ function pirkoo_order_conflict( WC_Order $order, array $params ) {
 	}
 	return new WP_Error(
 		'pirkoo_changed',
-		'The order changed in the store since it was loaded.',
+		'The order changed in the shop since it was loaded.',
 		array(
 			'status' => 409,
 			'order'  => pirkoo_sync_order( $order ),
@@ -143,7 +143,7 @@ function pirkoo_order_change_note( $what, $by ) {
 function pirkoo_order_set_status( WC_Order $order, array $params, $by ) {
 	$status = isset( $params['status'] ) && is_string( $params['status'] ) ? $params['status'] : '';
 	if ( ! array_key_exists( 'wc-' . $status, wc_get_order_statuses() ) ) {
-		return new WP_Error( 'pirkoo_invalid_status', 'The store has no such order status.', array( 'status' => 400 ) );
+		return new WP_Error( 'pirkoo_invalid_status', 'The shop has no such order status.', array( 'status' => 400 ) );
 	}
 	if ( $order->get_status() !== $status ) {
 		$order->update_status( $status, pirkoo_order_change_note( 'Status changed', $by ) );
@@ -361,7 +361,7 @@ function pirkoo_rest_stock( WP_REST_Request $request ) {
 	if ( $changed ) {
 		return new WP_Error(
 			'pirkoo_changed',
-			'The product changed in the store since it was loaded.',
+			'The product changed in the shop since it was loaded.',
 			array(
 				'status'  => 409,
 				'product' => pirkoo_sync_product( $product ),
