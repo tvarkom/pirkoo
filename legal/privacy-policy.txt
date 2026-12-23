@@ -3,7 +3,7 @@ Pirkoo
 
 What personal data Pirkoo handles (the app at app.pirkoo.com, the WooCommerce plugin that connects your store to it, and the website pirkoo.com), why, who processes it for us and how long we keep it. Pirkoo is made by tvarkom.
 
-Last updated: 14 December 2026
+Last updated: 23 December 2026
 
 Who we are
 ----------
@@ -172,13 +172,13 @@ During the free trial, no payment details are asked for and nothing is sent to S
 Emails we send
 --------------
 
-The app sends only these emails, each in the recipient's language: login codes; invitations to a company; to a company's Owners and Admins, a notice when a store is disconnected from its Plugins screen, when a store stops answering the uptime checks and when it's back; and, while the company has a plan, a security alert when a store's WordPress, a plugin or a theme has a new known vulnerability rated High or Critical, and on Mondays a summary of the stores with known vulnerabilities or updates waiting. Each person can turn the security alert and the summary off in the app (Email alerts in the account menu) or with the link in each of them. If a connected store stops working with Pirkoo for two days (its scans or data copy fail), its company's Owners and Admins get an email, and another when it works again. About your company's plan: 7 days and 3 days before a free trial ends, when a trial ends without a subscription (with the date its stores would be deleted), when a payment fails, when a plan stays unpaid and when a plan ends, its Owners get an email; when a store is removed, its Owners and Admins get an email, and its Owners another at least 7 days before its data is deleted. When a store's nightly backup fails two nights in a row, its company's Owners and Admins get an email. On behalf of a company, the app sends the client reports its Owners and Admins send (see "Client reports"), each with a link to stop that store's reports. We send no marketing email.
+The app sends only these emails, each in the recipient's language: login codes; invitations to a company; to a company's Owners and Admins, a notice when a store is disconnected from its Plugins screen, when a store stops answering the uptime checks and when it's back; and, while the company has a plan, a security alert when a store's WordPress, a plugin or a theme has a new known vulnerability rated High or Critical, and on Mondays a summary of the stores with known vulnerabilities or updates waiting. Each person can turn the security alert and the summary off in the app (Email alerts in the account menu) or with the link in each of them. If a connected store stops working with Pirkoo for two days (its scans or data copy fail), its company's Owners and Admins get an email, and another when it works again. About your company's plan: 7 days and 3 days before a free trial ends, when a trial ends without a subscription (with the date its stores would be deleted), when a payment fails, when a plan stays unpaid and when a plan ends, its Owners get an email; when a store is removed, its Owners and Admins get an email, and its Owners another at least 7 days before its data is deleted. When a store's nightly backup fails two nights in a row, its company's Owners and Admins get an email. On behalf of a company, the app sends the client reports its Owners and Admins send (see "Client reports"), each with a link to stop that store's reports. For the free store-down alert, we send the confirmation email, the email that the store is down and the one that it's back, the last two with a link to stop the alert. We send no marketing email.
 
 Legal basis (Art. 6 GDPR), by purpose
 -------------------------------------
 
-* Your account, companies, invitations, connecting stores, scanning them, copying their records and inventory, updating and monitoring them, editing a store's content, the emails above, and showing all of it to the company's people: providing the service you request (Art. 6(1)(b)). For shoppers' data in store records, we act as the store's processor (Art. 28 GDPR); the store's own legal basis applies. An invited person's email address: the inviting company's and our legitimate interest in letting it add its people (Art. 6(1)(f)).
-* The audit history, the store profile and its statistics, the usage records, the login and scan limits, and IP addresses with login requests: our legitimate interests in supporting your store, showing its results over time, understanding how Pirkoo is used, improving it and preventing abuse (Art. 6(1)(f)).
+* Your account, companies, invitations, connecting stores, scanning them, copying their records and inventory, updating and monitoring them, editing a store's content, the emails above, and showing all of it to the company's people: providing the service you request (Art. 6(1)(b)). For shoppers' data in store records, we act as the store's processor (Art. 28 GDPR); the store's own legal basis applies. An invited person's email address: the inviting company's and our legitimate interest in letting it add its people (Art. 6(1)(f)). The free store-down alert and its emails: providing the service you request (Art. 6(1)(b)).
+* The audit history, the store profile and its statistics, the usage records, the login and scan limits, IP addresses with login requests and the free alerts' limits and IP addresses: our legitimate interests in supporting your store, showing its results over time, understanding how Pirkoo is used, improving it and preventing abuse (Art. 6(1)(f)).
 
 * Buying and managing a plan: performing the contract (Art. 6(1)(b)); keeping billing records: our legal obligation (Art. 6(1)(c)).
 
@@ -187,11 +187,16 @@ You can object at any time to what rests on our legitimate interests: email priv
 Pirkoo's website
 ----------------
 
-pirkoo.com has no forms. When you visit it, our hosting provider and Cloudflare process your IP address and the pages you request to deliver the site and protect it from abuse; if Cloudflare's bot protection checks your browser, it sets one security cookie, cf_clearance (HttpOnly, up to one year), which isn't used for tracking or advertising. Legal basis: our legitimate interest in running a secure website (Art. 6(1)(f)); the cookie is strictly necessary for that security.
+pirkoo.com has one form, the free store-down alert (below). When you visit it, our hosting provider and Cloudflare process your IP address and the pages you request to deliver the site and protect it from abuse; if Cloudflare's bot protection checks your browser, it sets one security cookie, cf_clearance (HttpOnly, up to one year), which isn't used for tracking or advertising. Legal basis: our legitimate interest in running a secure website (Art. 6(1)(f)); the cookie is strictly necessary for that security.
 
 Google Analytics, only if you accept: a banner on the site asks whether we may use Google Analytics. Nothing from Google loads, and no analytics cookie is set, unless you click "Accept". If you accept, Google Tag Manager loads Google Analytics 4, which sets the cookies _ga and _ga_ followed by an ID (up to 2 years) and collects pseudonymous data about your visits: the pages you view, the page or campaign that sent you, the site's buttons you click (such as "Get started", "Log in" or our email address), your device and browser, and your approximate location (country or city, derived from your IP address, which Google Analytics doesn't store). We use it only to see how the site is used and which pages and channels bring visitors; advertising features, Google signals and user-provided data collection are off, and we don't link it to your Pirkoo account. The app at app.pirkoo.com doesn't use it. Your choice is kept in your browser's local storage (the key pirkoo-analytics-consent), not in a cookie, and you can change it at any time with "Cookie settings" on every page; declining removes Google Analytics' cookies. Legal basis: your consent (Art. 6(1)(a); for the cookies, the ePrivacy rules as implemented in Lithuanian law). Google Ireland Limited processes the data for us; it may transfer it to Google LLC in the United States under the EU-US Data Privacy Framework.
 
 tvarkom's company website, tvarkom.com, has its own privacy notice there.
+
+Free store-down alert on pirkoo.com
+-----------------------------------
+
+On pirkoo.com/tools/ you can ask us to watch a WooCommerce store and email you when it stops answering (the free store-down alert). To start one you enter the store's web address and your email address. We check that the store runs WooCommerce and email you a confirmation link, which works for 24 hours; nothing is monitored until you click it. We keep each alert's store address, your email address, the IP address the request came from and its time, the alert's state (when it was last checked, when it went down and why) and the tokens of its links: a hash of the confirmation link's token and the token in the stop link. While the alert is active, our servers in Amsterdam request the store's home page every 5 minutes, as a visitor would, and record whether it answered, its HTTP status and why it failed when it didn't. Two failed checks in a row email you that the store is down; the first good check emails you that it's back. Every alert email has a link that stops the alert and deletes it and its data. We send no marketing email. Legal basis: taking steps at your request (Art. 6(1)(b)) for the alert and its emails; our legitimate interest in preventing abuse (Art. 6(1)(f)) for the IP address and the limits on requests.
 
 When you email us
 -----------------
@@ -214,7 +219,7 @@ Who processes data for us
 
 * Cloudflare: DNS for pirkoo.com and network protection for the website pirkoo.com (not for the app).
 
-* Resend: sends the app's emails (login codes, invitations, and the notices about a store disconnected, down and back up). For companies that use their own domain, it also sends their login and invitation emails from an address on that domain.
+* Resend: sends the app's emails (login codes, invitations, the notices about a store disconnected, down and back up, and the free store-down alert's emails). For companies that use their own domain, it also sends their login and invitation emails from an address on that domain.
 
 * Stripe: provides the payment pages, the subscription records and the billing portal. For the payments themselves, Link (Stripe) is the merchant of record and a controller (see "Paying for a plan").
 
@@ -258,6 +263,8 @@ These periods are applied automatically by our software:
 * Audit results (the audit history) and each scan's full analysis (with its business context and sales amounts): 12 months after each scan. They're also deleted with their scan request, or when the store is removed from the last company holding it.
 
 * Store profiles: replaced by each scan, and deleted with the store's record at our API.
+
+* Free store-down alerts: the store address, email address, alert state and tokens while the alert is active; stopped with the link in any email, they're deleted at once. A request whose confirmation link wasn't clicked: 24 hours after it was made. The IP address, email address and time of requests on the form, for the limits: 7 days.
 
 * Usage records: 13 months, then monthly totals only.
 

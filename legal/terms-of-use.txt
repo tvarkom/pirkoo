@@ -1,16 +1,16 @@
 TERMS OF USE
 Pirkoo
 
-The terms for using Pirkoo (the all-in-one WooCommerce management and analytics panel): the app at app.pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
+The terms for using Pirkoo (the all-in-one WooCommerce management and analytics panel): the app at app.pirkoo.com, the free tools on pirkoo.com and the WooCommerce plugin that connects stores to it, by tvarkom.
 
-Last updated: 15 December 2026 (version 0.4.24). A removed store's records, backups and key are kept 90 days from 12 December 2026. The other deletions after a disconnected store's shoppers and after a paid plan ends apply from 1 January 2027.
+Last updated: 23 December 2026 (version 0.4.25). A removed store's records, backups and key are kept 90 days from 12 December 2026. The other deletions after a disconnected store's shoppers and after a paid plan ends apply from 1 January 2027.
 
 Who we are
 ----------
 
 Pirkoo is provided by MB TVARKOM SOFTWARE ("tvarkom", "we", "us"), a small partnership (mažoji bendrija) registered in Lithuania under company code 308171668, registered office Gedimino g. 22A-14, 44319 Kaunas, Lithuania. Contact and help: support@pirkoo.com; for privacy questions, privacy@pirkoo.com.
 
-By creating an account on app.pirkoo.com, or by connecting a store with the Pirkoo plugin, you agree to these terms. If you use Pirkoo for a business, you confirm you may accept them on its behalf; the business is then the customer.
+By creating an account on app.pirkoo.com, by connecting a store with the Pirkoo plugin, or by using the free tools on pirkoo.com, you agree to these terms. If you use Pirkoo for a business, you confirm you may accept them on its behalf; the business is then the customer.
 
 What Pirkoo does
 ----------------
@@ -95,6 +95,11 @@ Limits and acceptable use
 * Don't use Pirkoo to scan or monitor stores you don't control, to get around its limits (for example with several accounts or companies for the same stores), to overload our systems or other websites, or to resell Pirkoo without our written agreement.
 
 An agency on a Growth or Business plan may offer Pirkoo under its own brand as part of the services it already provides to its clients. That is not resale under this paragraph and needs no separate written agreement.
+
+Free tools on pirkoo.com
+------------------------
+
+pirkoo.com offers free tools that need no account, such as the store-down alert that emails you when a store you add stops answering. By using them you agree to these terms for that use. They are a best-effort courtesy: checks run every 5 minutes, alerts can be late or missed and they don't replace your own monitoring. Add only stores you own or are authorized to manage, don't use the tools to overload our systems or other websites or to get around their limits, and stop an alert with the link in any of its emails; we may end an alert that breaks these terms. The Privacy Policy describes the data they handle.
 
 Results and updates
 -------------------
